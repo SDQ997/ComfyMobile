@@ -8,9 +8,9 @@
 
 ## 界面预览
 
-| 工作台 | 任务队列 | 资产库（输出） | 资产库（输入） |
-|---|---|---|---|
-| <img src="docs/screenshots/workbench.jpg" width="200" alt="工作台"/> | <img src="docs/screenshots/tasks.jpg" width="200" alt="任务队列"/> | <img src="docs/screenshots/assets_output.jpg" width="200" alt="资产库输出"/> | <img src="docs/screenshots/assets_input.jpg" width="200" alt="资产库输入"/> |
+| 工作台 | 创作页 | 任务队列 | 资产库（输出） | 资产库（输入） |
+|---|---|---|---|---|
+| <img src="docs/screenshots/workbench.jpg" width="180" alt="工作台"/> | <img src="docs/screenshots/create.jpg" width="180" alt="创作页"/> | <img src="docs/screenshots/tasks.jpg" width="180" alt="任务队列"/> | <img src="docs/screenshots/assets_output.jpg" width="180" alt="资产库输出"/> | <img src="docs/screenshots/assets_input.jpg" width="180" alt="资产库输入"/> |
 
 ---
 
@@ -141,7 +141,13 @@ ComfyUI 原生接口对**按目录分页浏览 `output`/`input`、服务端视�
    - 如果您的 ComfyUI 服务端支持公网访问（例如通过反向代理、内网穿透、VPN 等方式暴露服务），一样可以使用 App 进行远程操作。
    - 在 App 设置中填入对应的公网 `http://` 或 `https://` 地址与端口即可；如果服务端配置了鉴权，可在 **访问密钥 / BasicAuth** 中填写对应的 Token 或 `用户名:密码`。
 
-3. **常用小技巧**
+3. **NSFW 隐私模式**
+   - 可在 **设置 → 偏好设置 → NSFW 模式** 中随时开启或关闭。
+   - **自动标记与防误看**：在开启 NSFW 模式下提交的任务，生成的资产会自动打上 NSFW 标记并在资产库中默认遮罩隐藏，需要手动点击眼睛图标才能查看；即使切出 App 再切回来，任务完成后的 NSFW 标记也不会丢失。
+   - **模板与列表隔离**：创建提示词模板时可勾选「NSFW 模板」；关闭 NSFW 模式后，所有 NSFW 模板和已标记的 NSFW 资产都会在界面和工具选图列表中自动隐藏。
+   - **手动切换**：资产库中任意资产也支持手动切换隐藏/显示或调整 NSFW 标记。
+
+4. **常用小技巧**
    - 新下载的 LoRA 或改动了节点后，去 **设置 → ComfyUI 连接 → 刷新节点** 拉取最新节点定义。
    - **设置 → 提示词模板** 支持按工作流类型筛选与折叠管理；**AI 润色与 Skill 管理** 支持直接导入本地 `.md` / `.txt` / `.zip` 提示词规范文件。
 
