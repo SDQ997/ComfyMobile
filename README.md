@@ -6,6 +6,14 @@
 
 ---
 
+## 界面预览
+
+| 工作台 | 任务队列 | 资产库（输出） | 资产库（输入） |
+|---|---|---|---|
+| <img src="docs/screenshots/workbench.jpg" width="200" alt="工作台"/> | <img src="docs/screenshots/tasks.jpg" width="200" alt="任务队列"/> | <img src="docs/screenshots/assets_output.jpg" width="200" alt="资产库输出"/> | <img src="docs/screenshots/assets_input.jpg" width="200" alt="资产库输入"/> |
+
+---
+
 ## 一、核心功能一览
 
 - **工作流动态表单**：无需针对每个工作流写死界面，App 自动读取 ComfyUI 节点定义（`/object_info`）与工作流 JSON，自动生成媒体上传、提示词输入、LoRA 多选、滑动条、下拉框、开关等控件。
