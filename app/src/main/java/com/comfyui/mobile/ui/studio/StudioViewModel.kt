@@ -29,6 +29,9 @@ import com.comfyui.mobile.data.models.PromptPreset
 import com.comfyui.mobile.data.models.PromptSkill
 import com.comfyui.mobile.data.models.WorkflowCategory
 import kotlinx.coroutines.Dispatchers
+import com.comfyui.mobile.ui.i18n.AppI18n
+import com.comfyui.mobile.ui.i18n.AppI18n.tr
+import com.comfyui.mobile.ui.i18n.AppLanguage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -71,7 +74,7 @@ import java.util.UUID
 data class RunningTaskUi(
     val promptId: String,
     val workflowName: String,
-    val currentNode: String = "准备中...",
+    val currentNode: String = tr("准备中...", "Preparing..."),
     val step: Int = 0,
     val maxStep: Int = 0
 ) {
@@ -98,7 +101,7 @@ data class PendingPromptMeta(
 data class TaskHistoryRecord(
     val promptId: String,
     val workflowName: String,
-    val statusLabel: String = "完成",
+    val statusLabel: String = tr("完成", "Done"),
     val isSuccess: Boolean = true,
     val logs: List<String> = emptyList(),
     val finishedAt: Long = System.currentTimeMillis(),
@@ -115,7 +118,7 @@ data class CompletedTaskUi(
     val promptId: String,
     val workflowName: String,
     val outputs: List<HistoryAssetItem>,
-    val statusLabel: String = "完成",
+    val statusLabel: String = tr("完成", "Done"),
     val isSuccess: Boolean = true,
     val logs: List<String> = emptyList(),
     val durationSec: Int? = null,
@@ -176,6 +179,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     val fullDurationFormat: StateFlow<Boolean> = prefs.fullDurationFormat
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val appLanguage: StateFlow<AppLanguage> = prefs.appLanguage
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppLanguage.ZH)
 
     val accessToken: StateFlow<String> = prefs.accessToken
         .stateIn(viewModelScope, SharingStarted.Eagerly, "")
@@ -351,6 +357,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         viewModelScope.launch {
+            prefs.appLanguage.collect { AppI18n.setLanguage(it) }
+        }
+        viewModelScope.launch {
             prefs.hideAllNsfwAssets()
             restorePendingPromptMeta()
             ensureWorkflowDraftsLoaded()
@@ -460,7 +469,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 )
             }
             api.setBaseUrl(cleanedUrl)
-            showToast("已保存 ComfyUI 配置")
+            showToast(tr("已保存 ComfyUI 配置", "ComfyUI config saved"))
         }
     }
 
@@ -474,12 +483,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             val res = api.testConnection()
             res.fold(
                 onSuccess = { latency ->
-                    showToast("ComfyUI 连接成功 (${latency}ms)")
+                    showToast(tr("ComfyUI 连接成功 (${latency}ms)", "ComfyUI connected (${latency}ms)"))
                     api.connectWebSocket()
                     syncAllFromServer(forceRefreshSchema = true)
                 },
                 onFailure = { e ->
-                    showToast("ComfyUI 连接失败: ${e.message}")
+                    showToast(tr("ComfyUI 连接失败: ${e.message}", "ComfyUI connection failed: ${e.message}"))
                 }
             )
         }
@@ -515,12 +524,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             val res = api.testConnection()
             res.fold(
                 onSuccess = { latency ->
-                    showToast("连接成功 (${latency}ms)")
+                    showToast(tr("连接成功 (${latency}ms)", "Connected (${latency}ms)"))
                     api.connectWebSocket()
                     syncAllFromServer(forceRefreshSchema = true)
                 },
                 onFailure = { e ->
-                    showToast("连接失败: ${e.message}")
+                    showToast(tr("连接失败: ${e.message}", "Connection failed: ${e.message}"))
                 }
             )
         }
@@ -553,7 +562,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             prefs.saveCacheConfig(config)
             ComfyUIMobileApp.instance.applyCacheConfig(config)
-            showToast("缓存配置已保存并生效")
+            showToast(tr("缓存配置已保存并生效", "Cache settings saved"))
         }
     }
 
@@ -569,7 +578,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 File(getApplication<Application>().cacheDir, "image_cache").deleteRecursively()
             }
             refreshCacheStats()
-            showToast("已清理图片缓存")
+            showToast(tr("已清理图片缓存", "Image cache cleared"))
         }
     }
 
@@ -583,7 +592,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             }
             _videoThumbMap.value = emptyMap()
             refreshCacheStats()
-            showToast("已清理视频与封面缓存")
+            showToast(tr("已清理视频与封面缓存", "Video cache cleared"))
         }
     }
 
@@ -604,14 +613,14 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             }
             _videoThumbMap.value = emptyMap()
             refreshCacheStats()
-            showToast("已清理全部本地缓存")
+            showToast(tr("已清理全部本地缓存", "All local caches cleared"))
         }
     }
 
     fun clearUploadHashCache() {
         viewModelScope.launch {
             prefs.clearUploadedFileHashes()
-            showToast("已重置上传去重指纹记录")
+            showToast(tr("已重置上传去重指纹记录", "Upload hash cache cleared"))
         }
     }
 
@@ -677,7 +686,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 prefs.saveWorkflowDir(cleanedDir)
                 prefs.addWorkflowDirHistory(cleanedDir)
             }
-            showToast("已保存 Node 服务配置 ($safePort)")
+            showToast(tr("已保存 Node 服务配置 ($safePort)", "Node server config saved ($safePort)"))
         }
     }
 
@@ -690,7 +699,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             if (cleanedDir.isNotBlank()) prefs.saveWorkflowDir(cleanedDir)
             val ok = api.checkNodeHealth()
             _isNodeConnected.value = ok
-            showToast(if (ok) "Node 服务连接成功 ($safePort)" else "Node 服务未连接 ($safePort)")
+            showToast(if (ok) tr("Node 服务连接成功 ($safePort)", "Node server connected ($safePort)") else tr("Node 服务未连接 ($safePort)", "Node server offline ($safePort)"))
             if (ok) {
                 refreshCompletedTaskUrls()
                 refreshAssets()
@@ -708,7 +717,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             if (cleanedUrl.isNotBlank()) prefs.addNodeUrlHistory("$cleanedUrl:$safePort")
             val ok = api.checkNodeHealth()
             _isNodeConnected.value = ok
-            showToast(if (ok) "Node 服务已保存并连接 ($safePort)" else "Node 服务已保存 ($safePort)，但未连接")
+            showToast(if (ok) tr("Node 服务已保存并连接 ($safePort)", "Node server saved & connected ($safePort)") else tr("Node 服务已保存 ($safePort)，但未连接", "Node server saved ($safePort), offline"))
             if (ok) {
                 refreshCompletedTaskUrls()
                 refreshAssets()
@@ -731,7 +740,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             api.setNodeConfig(nUrl, port)
             val ok = api.checkNodeHealth()
             _isNodeConnected.value = ok
-            showToast(if (ok) "Node 资产服务已连接 ($port)" else "Node 资产服务未连接 ($port)")
+            showToast(if (ok) tr("Node 资产服务已连接 ($port)", "Node asset server connected ($port)") else tr("Node 资产服务未连接 ($port)", "Node asset server offline ($port)"))
             if (ok) refreshAssets()
         }
     }
@@ -759,6 +768,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { prefs.setFullDurationFormat(enabled) }
     }
 
+    fun setAppLanguage(lang: AppLanguage) {
+        AppI18n.setLanguage(lang)
+        viewModelScope.launch { prefs.setAppLanguage(lang) }
+    }
+
     fun saveAccessToken(token: String) {
         val trimmed = token.trim()
         api.setAccessToken(trimmed)
@@ -766,7 +780,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             prefs.setAccessToken(trimmed)
             val ok = api.checkNodeHealth()
             _isNodeConnected.value = ok
-            showToast(if (trimmed.isBlank()) "已清除访问密钥" else "访问密钥已保存")
+            showToast(if (trimmed.isBlank()) tr("已清除访问密钥", "Access token cleared") else tr("访问密钥已保存", "Access token saved"))
         }
     }
 
@@ -803,14 +817,14 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 current + target
             }
             prefs.saveAiConfigs(updated, activeId = if (current.isEmpty()) normalizedId else null)
-            showToast("已保存 AI 接口配置")
+            showToast(tr("已保存 AI 接口配置", "AI config saved"))
         }
     }
 
     fun setActiveAiConfig(id: String) {
         viewModelScope.launch {
             prefs.setActiveAiConfigId(id)
-            showToast("已切换默认 AI 模型")
+            showToast(tr("已切换默认 AI 模型", "Default AI profile switched"))
         }
     }
 
@@ -818,22 +832,22 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val current = aiConfigs.value
             if (current.size <= 1) {
-                showToast("至少保留一个 AI 配置")
+                showToast(tr("至少保留一个 AI 配置", "Keep at least one AI profile"))
                 return@launch
             }
             val updated = current.filterNot { it.id == id }
             val nextActive = if (activeAiConfigId.value == id) updated.first().id else activeAiConfigId.value
             prefs.saveAiConfigs(updated, activeId = nextActive)
-            showToast("已删除 AI 配置")
+            showToast(tr("已删除 AI 配置", "AI profile deleted"))
         }
     }
 
     fun testAiConnection(config: AiConfig) {
         viewModelScope.launch {
-            showToast("正在测试 AI 连接...")
+            showToast(tr("正在测试 AI 连接...", "Testing AI connection..."))
             AiPromptService.testConnection(config).fold(
-                onSuccess = { ms -> showToast("AI 连接成功 (${ms}ms)") },
-                onFailure = { e -> showToast("AI 连接失败: ${e.message}") }
+                onSuccess = { ms -> showToast(tr("AI 连接成功 (${ms}ms)", "AI connected (${ms}ms)")) },
+                onFailure = { e -> showToast(tr("AI 连接失败: ${e.message}", "AI connection failed: ${e.message}")) }
             )
         }
     }
@@ -849,14 +863,14 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 current + skill
             }
             prefs.savePromptSkills(updated)
-            showToast(if (exists) "已更新 Skill" else "已添加 Skill")
+            showToast(if (exists) tr("已更新 Skill", "Skill updated") else tr("已添加 Skill", "Skill added"))
         }
     }
 
     fun deleteSkill(id: String) {
         viewModelScope.launch {
             prefs.savePromptSkills(promptSkills.value.filterNot { it.id == id })
-            showToast("已删除 Skill")
+            showToast(tr("已删除 Skill", "Skill deleted"))
         }
     }
 
@@ -883,10 +897,10 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 onSuccess = { optimized ->
                     _undoPromptMap.value = _undoPromptMap.value + (fieldId to currentText)
                     updateFieldValue(fieldId, optimized)
-                    showToast("AI 优化完成（可点击撤销还原）")
+                    showToast(tr("AI 优化完成（可点击撤销还原）", "AI enhancement done (tap Undo to revert)"))
                 },
                 onFailure = { e ->
-                    showToast("AI 优化失败: ${e.message}")
+                    showToast(tr("AI 优化失败: ${e.message}", "AI enhancement failed: ${e.message}"))
                 }
             )
             _optimizingFieldId.value = null
@@ -897,7 +911,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val prev = _undoPromptMap.value[fieldId] ?: return
         updateFieldValue(fieldId, prev)
         _undoPromptMap.value = _undoPromptMap.value - fieldId
-        showToast("已恢复优化前内容")
+        showToast(tr("已恢复优化前内容", "Reverted to original prompt"))
     }
 
     // ========== 预留提示词管理 ==========
@@ -915,14 +929,14 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 isNsfw = isNsfw
             )
             prefs.savePromptPresets(updated)
-            showToast("已添加预留提示词")
+            showToast(tr("已添加预留提示词", "Preset added"))
         }
     }
 
     fun deletePromptPreset(id: String) {
         viewModelScope.launch {
             prefs.savePromptPresets(promptPresets.value.filterNot { it.id == id })
-            showToast("已删除预留提示词")
+            showToast(tr("已删除预留提示词", "Preset deleted"))
         }
     }
 
@@ -940,7 +954,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 ) else it
             }
             prefs.savePromptPresets(updated)
-            showToast("已更新预留提示词")
+            showToast(tr("已更新预留提示词", "Preset updated"))
         }
     }
 
@@ -952,7 +966,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun refreshWorkflows() {
         if (!api.isConfigured()) {
-            showToast("请先在设置中配置 ComfyUI 地址")
+            showToast(tr("请先在设置中配置 ComfyUI 地址", "Please set ComfyUI server URL in Settings"))
             return
         }
         viewModelScope.launch {
@@ -964,7 +978,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     _workflows.value = parsed
                 },
                 onFailure = { e ->
-                    showToast("拉取工作流失败: ${e.message}")
+                    showToast(tr("拉取工作流失败: ${e.message}", "Failed to load workflows: ${e.message}"))
                 }
             )
             _isLoadingWorkflows.value = false
@@ -1020,7 +1034,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 },
                 onFailure = { e ->
                     if (_activeWorkflow.value?.relativePath == item.relativePath) {
-                        showToast("读取工作流失败: ${e.message}")
+                        showToast(tr("读取工作流失败: ${e.message}", "Failed to read workflow: ${e.message}"))
                     }
                 }
             )
@@ -1054,7 +1068,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 runCatching { prefs.saveWorkflowDraftsJson(historyJsonCodec.encodeToString(workflowDraftsMap)) }
             }
         }
-        showToast("已恢复默认值")
+        showToast(tr("已恢复默认值", "Reset to defaults"))
     }
 
     fun saveCurrentWorkflowDraft() {
@@ -1067,7 +1081,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             runCatching {
                 prefs.saveWorkflowDraftsJson(historyJsonCodec.encodeToString(workflowDraftsMap))
             }
-            showToast("已暂存当前参数")
+            showToast(tr("已暂存当前参数", "Draft saved"))
         }
     }
 
@@ -1124,12 +1138,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         }
                     }
                     showToast(
-                        if (res.reused) "已复用服务端文件，跳过重复上传"
-                        else "上传成功: ${res.filename}"
+                        if (res.reused) tr("已复用服务端文件，跳过重复上传", "Reused existing server file")
+                        else tr("上传成功: ${res.filename}", "Uploaded: ${res.filename}")
                     )
                 },
                 onFailure = { e ->
-                    showToast("上传失败: ${e.message}")
+                    showToast(tr("上传失败: ${e.message}", "Upload failed: ${e.message}"))
                 }
             )
             _uploadProgress.value = null
@@ -1148,7 +1162,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         if (_uploadingFieldId.value != null) {
-            showToast("当前有媒体正在处理中，请稍候...")
+            showToast(tr("当前有媒体正在处理中，请稍候...", "Media upload in progress, please wait..."))
             return
         }
         viewModelScope.launch {
@@ -1156,7 +1170,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             _uploadProgress.value = 0f
             val bytes = api.downloadFile(asset.url)
             if (bytes == null) {
-                showToast("读取服务端 output 资产失败")
+                showToast(tr("读取服务端 output 资产失败", "Failed to read server output asset"))
                 _uploadProgress.value = null
                 _uploadingFieldId.value = null
                 return@launch
@@ -1211,10 +1225,10 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                                 uploadedVideoDurationsSec[uploadedName] = detectedSec
                             }
                         }
-                        showToast("已从 output 导入: $uploadedName")
+                        showToast(tr("已从 output 导入: $uploadedName", "Imported from output: $uploadedName"))
                     },
                     onFailure = { e ->
-                        showToast("导入 output 资产失败: ${e.message}")
+                        showToast(tr("导入 output 资产失败: ${e.message}", "Failed to import output asset: ${e.message}"))
                     }
                 )
             } finally {
@@ -1231,9 +1245,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             _isSubmitting.value = true
             if (autoCleanup.value) {
-                showToast("正在清理内存/显存占用...")
+                showToast(tr("正在清理内存/显存占用...", "Freeing server VRAM..."))
                 submitCleanupWorkflow()
-                showToast("清理完成，5 秒后开始生成...")
+                showToast(tr("清理完成，5 秒后开始生成...", "VRAM freed, starting in 5s..."))
                 delay(5000)
             }
             val submittedParams = serializeFieldValues(_fields.value)
@@ -1319,14 +1333,14 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     )
                     persistPendingPromptMeta()
                     taskStartTimeMap[rsp.promptId] = System.currentTimeMillis()
-                    appendTaskLog(rsp.promptId, "已提交到 ComfyUI 队列 (${wf.filename})")
+                    appendTaskLog(rsp.promptId, tr("已提交到 ComfyUI 队列 (${wf.filename})", "Submitted to ComfyUI queue (${wf.filename})"))
                     if (_runningTask.value == null) {
                         _runningTask.value = RunningTaskUi(rsp.promptId, name)
                     } else {
                         _queuedTasks.value = _queuedTasks.value + QueuedTaskUi(rsp.promptId, name)
-                        appendTaskLog(rsp.promptId, "当前有任务运行中，已加入排队")
+                        appendTaskLog(rsp.promptId, tr("当前有任务运行中，已加入排队", "Task queued behind running job"))
                     }
-                    showToast("已提交任务到 ComfyUI")
+                    showToast(tr("已提交任务到 ComfyUI", "Task submitted to ComfyUI"))
                     ensureWorkflowDraftsLoaded()
                     if (workflowDraftsMap.remove(wfPath) != null) {
                         _draftWorkflowPaths.value = workflowDraftsMap.keys.toSet()
@@ -1338,7 +1352,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     onSubmitted()
                 },
                 onFailure = { e ->
-                    showToast("提交失败: ${e.message}")
+                    showToast(tr("提交失败: ${e.message}", "Submit failed: ${e.message}"))
                 }
             )
             _isSubmitting.value = false
@@ -1382,13 +1396,13 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun cleanMemoryAndVram() {
         if (!api.isConfigured()) {
-            showToast("请先配置 ComfyUI 地址")
+            showToast(tr("请先配置 ComfyUI 地址", "Please configure ComfyUI server URL"))
             return
         }
         viewModelScope.launch {
             submitCleanupWorkflow().fold(
-                onSuccess = { showToast("已发送内存/显存清理指令") },
-                onFailure = { e -> showToast("清理失败: ${e.message}") }
+                onSuccess = { showToast(tr("已发送内存/显存清理指令", "Free VRAM command sent")) },
+                onFailure = { e -> showToast(tr("清理失败: ${e.message}", "Free VRAM failed: ${e.message}")) }
             )
         }
     }
@@ -1427,13 +1441,13 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                                 ?.get("_meta")?.jsonObject
                                 ?.get("title")?.jsonPrimitive?.contentOrNull
                                 ?: activeWorkflowRawJson?.get(node)?.jsonObject?.get("class_type")?.jsonPrimitive?.contentOrNull
-                                ?: "节点 #$node"
+                                ?: tr("节点 #$node", "Node #$node")
                             val current = _runningTask.value
                             val wfName = promptNameMap[promptId] ?: current?.workflowName ?: "生成任务"
                             if (!taskStartTimeMap.containsKey(promptId)) {
                                 taskStartTimeMap[promptId] = System.currentTimeMillis()
                             }
-                            appendTaskLog(promptId, "执行节点: $nodeTitle")
+                            appendTaskLog(promptId, tr("执行节点: $nodeTitle", "Running: $nodeTitle"))
                             _runningTask.value = (current?.takeIf { it.promptId == promptId }
                                 ?: RunningTaskUi(promptId, wfName)).copy(currentNode = nodeTitle)
                         }
@@ -1446,7 +1460,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         if (current != null && (promptId == null || current.promptId == promptId)) {
                             _runningTask.value = current.copy(step = value, maxStep = max)
                             if (max > 0 && (value == 1 || value == max || value % ((max / 4).coerceAtLeast(1)) == 0)) {
-                                appendTaskLog(current.promptId, "采样进度: $value / $max")
+                                appendTaskLog(current.promptId, tr("采样进度: $value / $max", "Step: $value / $max"))
                             }
                         }
                     }
@@ -1459,15 +1473,15 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     "execution_error" -> {
                         val promptId = msg.data["prompt_id"]?.jsonPrimitive?.contentOrNull ?: ""
                         val nodeType = msg.data["node_type"]?.jsonPrimitive?.contentOrNull ?: ""
-                        val errMsg = msg.data["exception_message"]?.jsonPrimitive?.contentOrNull ?: "执行出错"
-                        appendTaskLog(promptId, "错误 ($nodeType): $errMsg")
-                        showToast("任务失败: $errMsg")
+                        val errMsg = msg.data["exception_message"]?.jsonPrimitive?.contentOrNull ?: tr("执行出错", "Execution error")
+                        appendTaskLog(promptId, tr("错误 ($nodeType): $errMsg", "Error ($nodeType): $errMsg"))
+                        showToast(tr("任务失败: $errMsg", "Task failed: $errMsg"))
                         val wfName = promptNameMap[promptId] ?: _runningTask.value?.workflowName ?: "生成任务"
                         recordFinishedTask(
                             promptId = promptId.ifBlank { UUID.randomUUID().toString() },
                             wfName = wfName,
                             outputs = emptyList(),
-                            statusLabel = "失败",
+                            statusLabel = tr("失败", "Failed"),
                             isSuccess = false
                         )
                         if (_runningTask.value?.promptId == promptId) {
@@ -1499,7 +1513,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     }
                     if (outputs.isNotEmpty()) break
                 }
-                appendTaskLog(promptId, "任务完成，产出 ${outputs.size} 个文件")
+                appendTaskLog(promptId, tr("任务完成，产出 ${outputs.size} 个文件", "Completed with ${outputs.size} output(s)"))
                 if (outputs.isNotEmpty() && promptNsfwMap.remove(promptId) == true) {
                     prefs.addNsfwAssetKeys(outputs.map { it.stableKey })
                 }
@@ -1507,7 +1521,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     promptId = promptId,
                     wfName = wfName,
                     outputs = outputs,
-                    statusLabel = "完成",
+                    statusLabel = tr("完成", "Done"),
                     isSuccess = true
                 )
                 refreshQueue()
@@ -1530,7 +1544,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 val runId = firstRunning?.getOrNull(1)?.jsonPrimitive?.content
                 val prevRunningId = _runningTask.value?.promptId
                 if (runId != null && _runningTask.value == null) {
-                    _runningTask.value = RunningTaskUi(runId, promptNameMap[runId] ?: "运行中任务")
+                    _runningTask.value = RunningTaskUi(runId, promptNameMap[runId] ?: tr("运行中任务", "Running Task"))
                 } else if (runId == null && prevRunningId != null) {
                     handlePromptFinished(prevRunningId)
                 } else if (runId == null) {
@@ -1562,7 +1576,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                             promptId = pid,
                             workflowName = wfTitle,
                             outputs = outputs,
-                            statusLabel = if (isSuccess) "完成" else "失败",
+                            statusLabel = if (isSuccess) tr("完成", "Done") else tr("失败", "Failed"),
                             isSuccess = isSuccess,
                             logs = listOf(
                                 "[服务端历史] Prompt ID: ${pid.take(8)}...",
@@ -1582,7 +1596,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
                 _queuedTasks.value = pendingArr?.mapNotNull { entry ->
                     val pid = (entry as? JsonArray)?.getOrNull(1)?.jsonPrimitive?.content ?: return@mapNotNull null
-                    QueuedTaskUi(pid, promptNameMap[pid] ?: "排队任务")
+                    QueuedTaskUi(pid, promptNameMap[pid] ?: tr("排队任务", "Queued Task"))
                 } ?: emptyList()
             }
         }
@@ -1593,21 +1607,21 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             api.interruptTask().fold(
                 onSuccess = {
-                    showToast("已发送中断指令")
+                    showToast(tr("已发送中断指令", "Interrupt signal sent"))
                     if (current != null) {
-                        appendTaskLog(current.promptId, "用户手动中断任务")
+                        appendTaskLog(current.promptId, tr("用户手动中断任务", "Interrupted by user"))
                         recordFinishedTask(
                             promptId = current.promptId,
                             wfName = current.workflowName,
                             outputs = emptyList(),
-                            statusLabel = "已中断",
+                            statusLabel = tr("已中断", "Interrupted"),
                             isSuccess = false
                         )
                     }
                     _runningTask.value = null
                     refreshQueue()
                 },
-                onFailure = { showToast("中断失败: ${it.message}") }
+                onFailure = { showToast(tr("中断失败: ${it.message}", "Interrupt failed: ${it.message}")) }
             )
         }
     }
@@ -1617,9 +1631,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             api.deleteQueueItem(promptId).fold(
                 onSuccess = {
                     _queuedTasks.value = _queuedTasks.value.filterNot { it.promptId == promptId }
-                    showToast("已取消排队")
+                    showToast(tr("已取消排队", "Queue item cancelled"))
                 },
-                onFailure = { showToast("取消失败: ${it.message}") }
+                onFailure = { showToast(tr("取消失败: ${it.message}", "Cancel failed: ${it.message}")) }
             )
         }
     }
@@ -1634,7 +1648,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             val allToClear = (currentIds + serverHistoryIds).distinct()
             inMemoryClearedTaskIds.addAll(allToClear)
             prefs.addClearedTaskIds(allToClear)
-            showToast("已清空任务历史")
+            showToast(tr("已清空任务历史", "Task history cleared"))
         }
     }
 
@@ -1776,7 +1790,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             _workflows.value.find { it.relativePath == targetPath }
         } else null
         if (targetWf == null) {
-            showToast("工作流不存在")
+            showToast(tr("工作流不存在", "Workflow not found"))
             return
         }
         openWorkflow(targetWf, prefillParams = task.fieldParams)
@@ -1877,7 +1891,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 },
                 onFailure = { e ->
                     _isNodeConnected.value = false
-                    showToast("Node 资产服务未连接 (${api.getNodePort()}): ${e.message}")
+                    showToast(tr("Node 资产服务未连接 (${api.getNodePort()}): ${e.message}", "Node server offline (${api.getNodePort()}): ${e.message}"))
                 }
             )
             _isLoadingAssets.value = false
@@ -1909,7 +1923,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     _hasMoreAssets.value = rsp["hasMore"]?.jsonPrimitive?.contentOrNull == "true"
                 },
                 onFailure = { e ->
-                    showToast("加载更多失败: ${e.message}")
+                    showToast(tr("加载更多失败: ${e.message}", "Load more failed: ${e.message}"))
                 }
             )
             _isLoadingMoreAssets.value = false
@@ -1936,7 +1950,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     _inputPickerHasMore.value = rsp["hasMore"]?.jsonPrimitive?.contentOrNull == "true"
                 },
                 onFailure = { e ->
-                    showToast("读取服务端 $safeDir 目录失败: ${e.message}")
+                    showToast(tr("读取服务端 $safeDir 目录失败: ${e.message}", "Failed to list server $safeDir: ${e.message}"))
                 }
             )
             _isLoadingInputPicker.value = false
@@ -1957,7 +1971,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     _inputPickerHasMore.value = rsp["hasMore"]?.jsonPrimitive?.contentOrNull == "true"
                 },
                 onFailure = { e ->
-                    showToast("加载更多失败: ${e.message}")
+                    showToast(tr("加载更多失败: ${e.message}", "Load more failed: ${e.message}"))
                 }
             )
             _isLoadingInputPicker.value = false
@@ -2046,13 +2060,13 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         _assetTotalCount.value = (_assetTotalCount.value - deletedArr.size).coerceAtLeast(0)
                         _assetAllCount.value = (_assetAllCount.value - deletedArr.size).coerceAtLeast(0)
                         purgeLocalCachesForDeletedAssets(deletedItems)
-                        showToast("已从服务端 $dir 目录物理删除 ${deletedArr.size} 个文件")
+                        showToast(tr("已从服务端 $dir 目录物理删除 ${deletedArr.size} 个文件", "Deleted ${deletedArr.size} file(s) from server $dir"))
                     } else {
-                        showToast("未删除任何文件")
+                        showToast(tr("未删除任何文件", "No files deleted"))
                     }
                 },
                 onFailure = { e ->
-                    showToast("删除失败: ${e.message}")
+                    showToast(tr("删除失败: ${e.message}", "Delete failed: ${e.message}"))
                 }
             )
         }
@@ -2111,11 +2125,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             val label = when (asset.kind) {
                 AssetKind.TEXT -> {
                     val bytes = api.fetchContentLength(asset.url)
-                    if (bytes != null) formatByteSize(bytes) else "文本文件"
+                    if (bytes != null) formatByteSize(bytes) else tr("文本文件", "Text")
                 }
                 AssetKind.AUDIO -> {
                     val durMs = extractMediaDurationMs(asset.url)
-                    if (durMs != null) formatDuration(durMs) else "音频"
+                    if (durMs != null) formatDuration(durMs) else tr("音频", "Audio")
                 }
                 AssetKind.VIDEO -> {
                     val thumbKey = "${key}_${asset.timestamp}".hashCode()
@@ -2127,7 +2141,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     if (thumbFile.exists() && thumbFile.length() > 0) {
                         _videoThumbMap.value = _videoThumbMap.value + (key to thumbFile.absolutePath)
                     }
-                    dim ?: "视频"
+                    dim ?: tr("视频", "Video")
                 }
                 AssetKind.IMAGE -> {
                     val nodeMeta = api.getNodeAssetMeta(
@@ -2402,14 +2416,14 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     fun relayAssetToCategory(asset: HistoryAssetItem, targetCategory: WorkflowCategory, onReady: () -> Unit) {
         val targetWf = _workflows.value.firstOrNull { it.category == targetCategory }
         if (targetWf == null) {
-            showToast("未找到 ${targetCategory.label} 工作流 (需 mobile-${targetCategory.code}-* 前缀)")
+            showToast(tr("未找到 ${targetCategory.label} 工作流 (需 mobile-${targetCategory.code}-* 前缀)", "No ${targetCategory.label} workflow found (needs mobile-${targetCategory.code}-* prefix)"))
             return
         }
         viewModelScope.launch {
-            showToast("正在导入参考图到 ${targetWf.displayName}...")
+            showToast(tr("正在导入参考图到 ${targetWf.displayName}...", "Importing image to ${targetWf.displayName}..."))
             val bytes = api.downloadFile(asset.url)
             if (bytes == null) {
-                showToast("读取原图失败")
+                showToast(tr("读取原图失败", "Failed to read image"))
                 return@launch
             }
             val tempFile = withContext(Dispatchers.IO) {
@@ -2424,7 +2438,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         openWorkflow(targetWf, prefillImageName = uploadedName)
                         onReady()
                     },
-                    onFailure = { e -> showToast("导入失败: ${e.message}") }
+                    onFailure = { e -> showToast(tr("导入失败: ${e.message}", "Import failed: ${e.message}")) }
                 )
             } finally {
                 tempFile.delete()
@@ -2443,7 +2457,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         downloadJob = null
         _downloadProgress.value = null
         _downloadingFilename.value = null
-        showToast("已取消保存")
+        showToast(tr("已取消保存", "Save cancelled"))
     }
 
     fun saveAssetToGallery(asset: HistoryAssetItem) {
@@ -2493,7 +2507,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             }
             if (downloadCancelled) return@launch
             if (bytes == null) {
-                showToast("下载失败")
+                showToast(tr("下载失败", "Download failed"))
                 return@launch
             }
             val saved = withContext(Dispatchers.IO) {
@@ -2525,7 +2539,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     false
                 }
             }
-            showToast(if (saved) "已保存到相册" else "保存失败")
+            showToast(if (saved) tr("已保存到相册", "Saved to gallery") else tr("保存失败", "Save failed"))
         }
     }
 }

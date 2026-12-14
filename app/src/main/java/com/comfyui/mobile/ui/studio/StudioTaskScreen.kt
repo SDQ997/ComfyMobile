@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.comfyui.mobile.data.models.AssetKind
 import com.comfyui.mobile.data.models.HistoryAssetItem
+import com.comfyui.mobile.ui.i18n.AppI18n
+import com.comfyui.mobile.ui.i18n.tr
 import com.comfyui.mobile.ui.theme.*
 import kotlin.math.roundToInt
 
@@ -51,7 +53,7 @@ fun StudioTaskScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("任务队列", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(tr("任务队列", "Task Queue"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -70,7 +72,7 @@ fun StudioTaskScreen(
                             modifier = Modifier.padding(horizontal = 12.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("清空历史", color = TextSecondary, fontSize = 12.sp)
+                            Text(tr("清空历史", "Clear History"), color = TextSecondary, fontSize = 12.sp)
                         }
                     }
                 }
@@ -84,7 +86,7 @@ fun StudioTaskScreen(
                         .clickable(onClick = onRefreshQueue)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Refresh, "刷新队列", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Refresh, tr("刷新队列", "Refresh Queue"), tint = TextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -109,8 +111,8 @@ fun StudioTaskScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(Icons.Rounded.Bolt, null, tint = TextHint, modifier = Modifier.size(36.dp))
-                            Text("当前没有运行中的任务", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                            Text("在创作大厅选择工作流并提交后，这里会实时显示生成进度", fontSize = 12.sp, color = TextSecondary)
+                            Text(tr("当前没有运行中的任务", "No Running Tasks"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Text(tr("在创作大厅选择工作流并提交后，这里会实时显示生成进度", "Submit a workflow from Studio to track live progress here"), fontSize = 12.sp, color = TextSecondary)
                         }
                     }
                 }
@@ -118,7 +120,7 @@ fun StudioTaskScreen(
 
             if (runningTask != null) {
                 item {
-                    Text("正在运行", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextHint)
+                    Text(tr("正在运行", "Running"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextHint)
                 }
                 item {
                     StudioCard(
@@ -147,9 +149,9 @@ fun StudioTaskScreen(
                                 Surface(shape = RoundedCornerShape(999.dp), color = PrimaryPurpleBg) {
                                     Text(
                                         text = when {
-                                            isProgressFull -> "即将完成"
-                                            hasStepProgress -> "生成中 ${(runningTask.progress * 100).roundToInt()}%"
-                                            else -> "准备中"
+                                            isProgressFull -> tr("即将完成", "Finishing")
+                                            hasStepProgress -> tr("生成中 ${(runningTask.progress * 100).roundToInt()}%", "Running ${(runningTask.progress * 100).roundToInt()}%")
+                                            else -> tr("准备中", "Preparing")
                                         },
                                         color = PrimaryPurpleLight,
                                         fontSize = 11.sp,
@@ -191,7 +193,7 @@ fun StudioTaskScreen(
                                     shape = RoundedCornerShape(10.dp),
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                 ) {
-                                    Text("中断任务", color = SemanticRose, fontSize = 12.sp)
+                                    Text(tr("中断任务", "Interrupt"), color = SemanticRose, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -201,7 +203,7 @@ fun StudioTaskScreen(
 
             if (queuedTasks.isNotEmpty()) {
                 item {
-                    Text("排队中 (${queuedTasks.size})", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextHint)
+                    Text(tr("排队中 (${queuedTasks.size})", "Queued (${queuedTasks.size})"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextHint)
                 }
                 items(queuedTasks, key = { it.promptId }) { q ->
                     StudioCard(
@@ -215,10 +217,10 @@ fun StudioTaskScreen(
                         ) {
                             Column {
                                 Text(q.workflowName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                Text("等待执行...", fontSize = 11.sp, color = SemanticAmber)
+                                Text(tr("等待执行...", "Waiting..."), fontSize = 11.sp, color = SemanticAmber)
                             }
                             TextButton(onClick = { onCancelQueued(q.promptId) }) {
-                                Text("取消", color = SemanticRose, fontSize = 12.sp)
+                                Text(tr("取消", "Cancel"), color = SemanticRose, fontSize = 12.sp)
                             }
                         }
                     }
@@ -227,7 +229,7 @@ fun StudioTaskScreen(
 
             if (completedTasks.isNotEmpty()) {
                 item {
-                    Text("任务历史 (${completedTasks.size})", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextHint)
+                    Text(tr("任务历史 (${completedTasks.size})", "History (${completedTasks.size})"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextHint)
                 }
                 items(completedTasks, key = { it.promptId }) { done ->
                     var logsExpanded by remember(done.promptId) { mutableStateOf(false) }
@@ -256,9 +258,9 @@ fun StudioTaskScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     val durationText = done.durationSec?.let {
-                                        "耗时 ${formatTaskDuration(it, fullDurationFormat)} · "
+                                        tr("耗时 ${formatTaskDuration(it, fullDurationFormat)} · ", "${formatTaskDuration(it, fullDurationFormat)} · ")
                                     } ?: ""
-                                    val hintText = if (firstOutput != null) "${durationText}${firstOutput.filename}" else "${durationText}${done.logs.size} 条日志"
+                                    val hintText = if (firstOutput != null) "${durationText}${firstOutput.filename}" else tr("${durationText}${done.logs.size} 条日志", "${durationText}${done.logs.size} logs")
                                     Text(hintText, fontSize = 11.sp, color = TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Surface(
@@ -291,14 +293,14 @@ fun StudioTaskScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "执行日志 (${done.logs.size})",
+                                            text = tr("执行日志 (${done.logs.size})", "Logs (${done.logs.size})"),
                                             fontSize = 11.sp,
                                             color = PrimaryPurpleLight,
                                             fontWeight = FontWeight.Medium
                                         )
                                         Icon(
                                             imageVector = if (logsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                            contentDescription = "展开日志",
+                                            contentDescription = tr("展开日志", "Expand Logs"),
                                             tint = PrimaryPurpleLight,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -321,12 +323,12 @@ fun StudioTaskScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Replay,
-                                            contentDescription = "重新生成",
+                                            contentDescription = tr("重新生成", "Regenerate"),
                                             tint = TextPrimary,
                                             modifier = Modifier.size(13.dp)
                                         )
                                         Text(
-                                            text = "重新生成",
+                                            text = tr("重新生成", "Regenerate"),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Medium,
                                             color = TextPrimary
@@ -346,7 +348,7 @@ fun StudioTaskScreen(
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         done.logs.forEach { line ->
-                                            val isErr = line.contains("错误") || line.contains("失败")
+                                            val isErr = line.contains("错误") || line.contains("失败") || line.contains("error", ignoreCase = true) || line.contains("fail", ignoreCase = true)
                                             Text(
                                                 text = line,
                                                 fontSize = 11.sp,
@@ -372,8 +374,8 @@ private fun formatTaskDuration(sec: Int, fullFormat: Boolean): String {
     val m = (sec % 3600) / 60
     val s = sec % 60
     return when {
-        h > 0 -> "${h}时${m}分${s}秒"
-        m > 0 -> "${m}分${s}秒"
-        else -> "${s}秒"
+        h > 0 -> AppI18n.tr("${h}时${m}分${s}秒", "${h}h ${m}m ${s}s")
+        m > 0 -> AppI18n.tr("${m}分${s}秒", "${m}m ${s}s")
+        else -> AppI18n.tr("${s}秒", "${s}s")
     }
 }

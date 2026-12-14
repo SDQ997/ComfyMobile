@@ -4,6 +4,7 @@ import android.util.Log
 import com.comfyui.mobile.data.models.SubmitWorkflowRequest
 import com.comfyui.mobile.data.models.SubmitWorkflowResponse
 import com.comfyui.mobile.data.models.WebSocketMessage
+import com.comfyui.mobile.ui.i18n.AppI18n.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -178,14 +179,14 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
             if (nodeRes != null) return Result.success(nodeRes)
         }
 
-        if (!isConfigured()) return Result.failure(IOException("未配置 ComfyUI 服务器地址"))
+        if (!isConfigured()) return Result.failure(IOException(tr("未配置 ComfyUI 服务器地址", "ComfyUI server URL not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val url = "$baseUrl/api/userdata?dir=$encodedDir"
                 val request = Request.Builder().url(url).get().build()
                 okHttpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) {
-                        return@withContext Result.failure(IOException("获取工作流目录失败: HTTP ${response.code}"))
+                        return@withContext Result.failure(IOException(tr("获取工作流目录失败: HTTP ${response.code}", "Failed to list workflows: HTTP ${response.code}")))
                     }
                     val bodyStr = response.body?.string() ?: "[]"
                     val element = json.parseToJsonElement(bodyStr)
@@ -234,14 +235,14 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
             if (nodeRes != null) return Result.success(nodeRes)
         }
 
-        if (!isConfigured()) return Result.failure(IOException("未配置 ComfyUI 服务器地址"))
+        if (!isConfigured()) return Result.failure(IOException(tr("未配置 ComfyUI 服务器地址", "ComfyUI server URL not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val url = "$baseUrl/api/userdata/$encodedPath"
                 val request = Request.Builder().url(url).get().build()
                 okHttpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) {
-                        return@withContext Result.failure(IOException("读取工作流失败: HTTP ${response.code}"))
+                        return@withContext Result.failure(IOException(tr("读取工作流失败: HTTP ${response.code}", "Failed to read workflow: HTTP ${response.code}")))
                     }
                     val bodyStr = response.body?.string() ?: "{}"
                     Result.success(json.parseToJsonElement(bodyStr).jsonObject)
@@ -375,7 +376,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
      */
     suspend fun getNodeAssetMeta(filename: String, dir: String = "output", subfolder: String = ""): Result<JsonObject> {
         val nodeBase = getNodeBaseUrl()
-        if (nodeBase.isBlank()) return Result.failure(IOException("未配置 Node 服务地址"))
+        if (nodeBase.isBlank()) return Result.failure(IOException(tr("未配置 Node 服务地址", "Node server URL not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val f = URLEncoder.encode(filename, "UTF-8").replace("+", "%20")
@@ -384,7 +385,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                 val req = Request.Builder().url("$nodeBase/asset-meta?filename=$f&dir=$d&subfolder=$s").get().build()
                 okHttpClient.newCall(req).execute().use { response ->
                     if (!response.isSuccessful) {
-                        return@withContext Result.failure(IOException("读取元数据失败: HTTP ${response.code}"))
+                        return@withContext Result.failure(IOException(tr("读取元数据失败: HTTP ${response.code}", "Failed to read metadata: HTTP ${response.code}")))
                     }
                     val bodyStr = response.body?.string() ?: "{}"
                     Result.success(json.parseToJsonElement(bodyStr).jsonObject)
@@ -404,7 +405,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
         pageSize: Int = 10,
         kind: String = "all"
     ): Result<JsonObject> {
-        if (!isConfigured()) return Result.failure(IOException("未配置 ComfyUI 服务器地址"))
+        if (!isConfigured()) return Result.failure(IOException(tr("未配置 ComfyUI 服务器地址", "ComfyUI server URL not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val safeDir = if (dir.equals("input", ignoreCase = true)) "input" else "output"
@@ -415,7 +416,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                     if (response.isSuccessful) {
                         Result.success(json.parseToJsonElement(bodyStr).jsonObject)
                     } else {
-                        Result.failure(IOException("Node 资产服务请求失败: HTTP ${response.code}"))
+                        Result.failure(IOException(tr("Node 资产服务请求失败: HTTP ${response.code}", "Node asset request failed: HTTP ${response.code}")))
                     }
                 }
             } catch (e: Exception) {
@@ -451,7 +452,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                     if (response.isSuccessful) {
                         Result.success(json.parseToJsonElement(bodyStr).jsonObject)
                     } else {
-                        Result.failure(IOException("物理删除失败: HTTP ${response.code}"))
+                        Result.failure(IOException(tr("物理删除失败: HTTP ${response.code}", "Delete failed: HTTP ${response.code}")))
                     }
                 }
             } catch (e: Exception) {
@@ -476,7 +477,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                 val request = Request.Builder().url("$baseUrl/api/assets/$assetId").delete().build()
                 okHttpClient.newCall(request).execute().use { response ->
                     if (response.isSuccessful) Result.success(Unit)
-                    else Result.failure(IOException("删除服务端资产失败: HTTP ${response.code}"))
+                    else Result.failure(IOException(tr("删除服务端资产失败: HTTP ${response.code}", "Failed to delete server asset: HTTP ${response.code}")))
                 }
             } catch (e: Exception) {
                 Result.failure(e)
@@ -486,7 +487,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
 
     suspend fun submitWorkflow(prompt: JsonObject): Result<SubmitWorkflowResponse> {
         if (!isConfigured()) {
-            return Result.failure(IOException("未配置 ComfyUI 服务器地址"))
+            return Result.failure(IOException(tr("未配置 ComfyUI 服务器地址", "ComfyUI server URL not configured")))
         }
         return withContext(Dispatchers.IO) {
             try {
@@ -500,7 +501,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                         Result.success(json.decodeFromString<SubmitWorkflowResponse>(rsp))
                     } else {
                         val err = response.body?.string() ?: ""
-                        Result.failure(IOException("提交失败 (${response.code}): ${err.take(200)}"))
+                        Result.failure(IOException(tr("提交失败 (${response.code}): ${err.take(200)}", "Submit failed (${response.code}): ${err.take(200)}")))
                     }
                 }
             } catch (e: Exception) {
@@ -511,14 +512,14 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
     }
 
     suspend fun interruptTask(): Result<Unit> {
-        if (!isConfigured()) return Result.failure(IOException("未配置服务器"))
+        if (!isConfigured()) return Result.failure(IOException(tr("未配置服务器", "Server not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val body = "{}".toRequestBody("application/json".toMediaType())
                 val request = Request.Builder().url("$baseUrl/interrupt").post(body).build()
                 okHttpClient.newCall(request).execute().use { response ->
                     if (response.isSuccessful) Result.success(Unit)
-                    else Result.failure(IOException("中断失败: HTTP ${response.code}"))
+                    else Result.failure(IOException(tr("中断失败: HTTP ${response.code}", "Interrupt failed: HTTP ${response.code}")))
                 }
             } catch (e: Exception) {
                 Result.failure(e)
@@ -527,7 +528,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
     }
 
     suspend fun deleteQueueItem(promptId: String): Result<Unit> {
-        if (!isConfigured()) return Result.failure(IOException("未配置服务器"))
+        if (!isConfigured()) return Result.failure(IOException(tr("未配置服务器", "Server not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val payload = buildJsonObject {
@@ -537,7 +538,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                 val request = Request.Builder().url("$baseUrl/queue").post(body).build()
                 okHttpClient.newCall(request).execute().use { response ->
                     if (response.isSuccessful) Result.success(Unit)
-                    else Result.failure(IOException("取消排队失败: HTTP ${response.code}"))
+                    else Result.failure(IOException(tr("取消排队失败: HTTP ${response.code}", "Cancel failed: HTTP ${response.code}")))
                 }
             } catch (e: Exception) {
                 Result.failure(e)
@@ -559,7 +560,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                 val request = Request.Builder().url("$baseUrl/history").post(body).build()
                 okHttpClient.newCall(request).execute().use { response ->
                     if (response.isSuccessful) Result.success(Unit)
-                    else Result.failure(IOException("删除历史失败: HTTP ${response.code}"))
+                    else Result.failure(IOException(tr("删除历史失败: HTTP ${response.code}", "Delete history failed: HTTP ${response.code}")))
                 }
             } catch (e: Exception) {
                 Result.failure(e)
@@ -606,7 +607,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
         mimeType: String = "application/octet-stream",
         onProgress: (Float) -> Unit = {}
     ): Result<String> {
-        if (!isConfigured()) return Result.failure(IOException("未配置服务器"))
+        if (!isConfigured()) return Result.failure(IOException(tr("未配置服务器", "Server not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val mediaType = mimeType.toMediaType()
@@ -650,7 +651,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                             val fullName = if (subfolder.isNotBlank()) "$subfolder/$name" else name
                             Result.success(fullName)
                         } else {
-                            Result.failure(IOException("上传失败: HTTP ${response.code}"))
+                            Result.failure(IOException(tr("上传失败: HTTP ${response.code}", "Upload failed: HTTP ${response.code}")))
                         }
                     }
                 }
@@ -689,7 +690,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
     }
 
     suspend fun testConnection(): Result<Long> {
-        if (!isConfigured()) return Result.failure(IOException("请输入有效的服务器地址"))
+        if (!isConfigured()) return Result.failure(IOException(tr("请输入有效的服务器地址", "Please enter a valid server URL")))
         return withContext(Dispatchers.IO) {
             try {
                 val start = System.currentTimeMillis()
@@ -701,7 +702,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                         Result.success(latency)
                     } else {
                         _isConnected.value = false
-                        Result.failure(IOException("服务器返回错误: HTTP ${response.code}"))
+                        Result.failure(IOException(tr("服务器返回错误: HTTP ${response.code}", "Server error: HTTP ${response.code}")))
                     }
                 }
             } catch (e: Exception) {
@@ -774,7 +775,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
     }
 
     private suspend fun apiGet(path: String): Result<JsonObject> {
-        if (!isConfigured()) return Result.failure(IOException("未配置 ComfyUI 服务器地址"))
+        if (!isConfigured()) return Result.failure(IOException(tr("未配置 ComfyUI 服务器地址", "ComfyUI server URL not configured")))
         return withContext(Dispatchers.IO) {
             try {
                 val url = "$baseUrl$path"
@@ -784,7 +785,7 @@ class ComfyUIApi(val clientId: String = UUID.randomUUID().toString()) {
                         val bodyStr = response.body?.string() ?: "{}"
                         Result.success(json.parseToJsonElement(bodyStr).jsonObject)
                     } else {
-                        Result.failure(IOException("请求失败 (${response.code}): $path"))
+                        Result.failure(IOException(tr("请求失败 (${response.code}): $path", "Request failed (${response.code}): $path")))
                     }
                 }
             } catch (e: Exception) {

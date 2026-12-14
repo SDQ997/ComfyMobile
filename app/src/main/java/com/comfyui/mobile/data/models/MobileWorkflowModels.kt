@@ -1,19 +1,23 @@
 package com.comfyui.mobile.data.models
 
+import com.comfyui.mobile.ui.i18n.AppI18n
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 /**
  * 工作流分类（根据 mobile-<type>-<name> 解析）
  */
-enum class WorkflowCategory(val code: String, val label: String) {
-    T2I("t2i", "文生图"),
-    I2I("i2i", "图生图"),
-    T2V("t2v", "文生视频"),
-    I2V("i2v", "图生视频"),
-    FL2V("fl2v", "首尾帧生视频"),
-    V2V("v2v", "视频编辑"),
-    OTHER("other", "其他");
+enum class WorkflowCategory(val code: String, val zhLabel: String, val enLabel: String) {
+    T2I("t2i", "文生图", "Text2Img"),
+    I2I("i2i", "图生图", "Img2Img"),
+    T2V("t2v", "文生视频", "Text2Vid"),
+    I2V("i2v", "图生视频", "Img2Vid"),
+    FL2V("fl2v", "首尾帧生视频", "First-Last"),
+    V2V("v2v", "视频编辑", "Video Edit"),
+    OTHER("other", "其他", "Other");
+
+    val label: String
+        get() = AppI18n.tr(zhLabel, enLabel)
 
     companion object {
         fun fromCode(code: String): WorkflowCategory {

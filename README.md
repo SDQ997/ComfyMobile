@@ -1,5 +1,7 @@
 # ComfyMobile — 专为手机端打造的 ComfyUI 移动工作台
 
+**简体中文** | [English](README_EN.md)
+
 > 把复杂的 ComfyUI 连线留在电脑上配置，把清爽、顺手的创作体验装进手机里。
 
 **ComfyMobile** 是一个基于 Jetpack Compose 开发的 **Android 客户端** + 轻量级 **Node.js 伴生资产服务**。只要按简单的命名约定给工作流和节点加上 `mobile-` 前缀，App 就能自动把工作流解析成干净的手机表单，支持随时随地上传媒体、改参数、AI 润色提示词、看任务进度、管理生成资产和对比图片。

@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.comfyui.mobile.ui.i18n.AppI18n
+import com.comfyui.mobile.ui.i18n.tr
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import me.saket.telephoto.zoomable.ZoomSpec
@@ -183,14 +185,14 @@ fun StudioAssetScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isSelectionMode) {
-                Text("已选 ${selectedKeys.size} 项", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(tr("已选 ${selectedKeys.size} 项", "${selectedKeys.size} selected"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = {
                         selectedKeys = if (selectedKeys.size == assets.size) emptySet()
                         else assets.map { it.uniqueKey }.toSet()
                     }) {
                         Text(
-                            text = if (selectedKeys.size == assets.size && assets.isNotEmpty()) "全不选" else "全选",
+                            text = if (selectedKeys.size == assets.size && assets.isNotEmpty()) tr("全不选", "Deselect All") else tr("全选", "Select All"),
                             color = PrimaryPurpleLight,
                             fontSize = 13.sp
                         )
@@ -199,13 +201,13 @@ fun StudioAssetScreen(
                         enabled = selectedKeys.isNotEmpty(),
                         onClick = { showDeleteConfirm = true }
                     ) {
-                        Text("删除(${selectedKeys.size})", color = if (selectedKeys.isNotEmpty()) SemanticRose else TextHint, fontSize = 13.sp)
+                        Text(tr("删除(${selectedKeys.size})", "Delete (${selectedKeys.size})"), color = if (selectedKeys.isNotEmpty()) SemanticRose else TextHint, fontSize = 13.sp)
                     }
                     TextButton(onClick = {
                         isSelectionMode = false
                         selectedKeys = emptySet()
                     }) {
-                        Text("取消", color = TextSecondary, fontSize = 13.sp)
+                        Text(tr("取消", "Cancel"), color = TextSecondary, fontSize = 13.sp)
                     }
                 }
             } else {
@@ -213,14 +215,14 @@ fun StudioAssetScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("资产库", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(tr("资产库", "Assets"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = SurfaceDark,
                         border = BorderStroke(1.dp, BorderSubtle)
                     ) {
                         Row(modifier = Modifier.padding(2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            listOf("output" to "输出", "input" to "输入").forEach { (dirKey, label) ->
+                            listOf("output" to tr("输出", "Output"), "input" to tr("输入", "Input")).forEach { (dirKey, label) ->
                                 val selected = assetDir == dirKey
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
@@ -254,7 +256,7 @@ fun StudioAssetScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = if (isPrivacyMode) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = if (isPrivacyMode) "退出隐藏模式" else "隐藏模式",
+                                contentDescription = if (isPrivacyMode) tr("退出隐藏模式", "Exit Privacy Mode") else tr("隐藏模式", "Privacy Mode"),
                                 tint = if (isPrivacyMode) PrimaryPurpleLight else TextSecondary,
                                 modifier = Modifier.size(19.dp)
                             )
@@ -273,7 +275,7 @@ fun StudioAssetScreen(
                             if (isLoading) {
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = PrimaryPurple)
                             } else {
-                                Icon(Icons.Rounded.Refresh, "刷新", tint = TextSecondary, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.Refresh, tr("刷新", "Refresh"), tint = TextSecondary, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -290,11 +292,11 @@ fun StudioAssetScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf(
-                "all" to "全部 ($allCount)",
-                "image" to "图片",
-                "video" to "视频",
-                "text" to "文本",
-                "audio" to "音频"
+                "all" to tr("全部 ($allCount)", "All ($allCount)"),
+                "image" to tr("图片", "Images"),
+                "video" to tr("视频", "Videos"),
+                "text" to tr("文本", "Text"),
+                "audio" to tr("音频", "Audio")
             ).forEach { (kindKey, label) ->
                 val selected = filterKind == kindKey
                 Surface(
@@ -339,9 +341,9 @@ fun StudioAssetScreen(
                     ) {
                         Text(
                             text = if (isDownloadPaused) {
-                                "已暂停 ${downloadingFilename.orEmpty()}"
+                                tr("已暂停 ${downloadingFilename.orEmpty()}", "Paused ${downloadingFilename.orEmpty()}")
                             } else {
-                                "正在保存 ${downloadingFilename.orEmpty()}"
+                                tr("正在保存 ${downloadingFilename.orEmpty()}", "Saving ${downloadingFilename.orEmpty()}")
                             },
                             fontSize = 12.sp,
                             color = TextPrimary,
@@ -366,7 +368,7 @@ fun StudioAssetScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = if (isDownloadPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                                    contentDescription = if (isDownloadPaused) "继续" else "暂停",
+                                    contentDescription = if (isDownloadPaused) tr("继续", "Resume") else tr("暂停", "Pause"),
                                     tint = PrimaryPurpleLight,
                                     modifier = Modifier.size(14.dp)
                                 )
@@ -383,7 +385,7 @@ fun StudioAssetScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "取消",
+                                    contentDescription = tr("取消", "Cancel"),
                                     tint = SemanticRose,
                                     modifier = Modifier.size(14.dp)
                                 )
@@ -405,7 +407,7 @@ fun StudioAssetScreen(
 
         if (visibleAssets.isEmpty() && !isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("暂无服务端作品", color = TextSecondary, fontSize = 14.sp)
+                Text(tr("暂无服务端作品", "No Server Assets"), color = TextSecondary, fontSize = 14.sp)
             }
         } else {
             LazyVerticalGrid(
@@ -477,7 +479,7 @@ fun StudioAssetScreen(
                                             }
                                             Icon(
                                                 Icons.Rounded.PlayCircleFilled,
-                                                contentDescription = "视频",
+                                                contentDescription = tr("视频", "Video"),
                                                 tint = Color.White.copy(alpha = 0.88f),
                                                 modifier = Modifier.size(44.dp)
                                             )
@@ -487,7 +489,7 @@ fun StudioAssetScreen(
                                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                             Icon(
                                                 Icons.Rounded.AudioFile,
-                                                contentDescription = "音频",
+                                                contentDescription = tr("音频", "Audio"),
                                                 tint = PrimaryPurpleLight,
                                                 modifier = Modifier.size(42.dp)
                                             )
@@ -497,7 +499,7 @@ fun StudioAssetScreen(
                                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                             Icon(
                                                 Icons.Rounded.Description,
-                                                contentDescription = "文本",
+                                                contentDescription = tr("文本", "Text"),
                                                 tint = AccentCyan,
                                                 modifier = Modifier.size(42.dp)
                                             )
@@ -545,7 +547,7 @@ fun StudioAssetScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.VisibilityOff,
-                                            contentDescription = "已隐藏",
+                                            contentDescription = tr("已隐藏", "Hidden"),
                                             tint = TextSecondary,
                                             modifier = Modifier.size(26.dp)
                                         )
@@ -560,7 +562,7 @@ fun StudioAssetScreen(
                                             .padding(8.dp)
                                     ) {
                                         Text(
-                                            text = if (asset.kind == AssetKind.AUDIO) "音频" else "文字",
+                                            text = if (asset.kind == AssetKind.AUDIO) tr("音频", "Audio") else tr("文字", "Text"),
                                             color = Color.White,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Medium,
@@ -595,7 +597,7 @@ fun StudioAssetScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isAssetHidden) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                            contentDescription = if (isAssetHidden) "显示资源" else "隐藏资源",
+                                            contentDescription = if (isAssetHidden) tr("显示资源", "Show Asset") else tr("隐藏资源", "Hide Asset"),
                                             tint = if (isAssetHidden) TextSecondary else Color.White.copy(alpha = 0.9f),
                                             modifier = Modifier.size(14.dp)
                                         )
@@ -645,9 +647,9 @@ fun StudioAssetScreen(
                     ) {
                         Text(
                             text = when {
-                                isLoadingMore -> "正在加载更多..."
-                                hasMore -> "上滑或点击加载更多 (${assets.size}/$totalCount)"
-                                else -> "已加载全部 $totalCount 项"
+                                isLoadingMore -> tr("正在加载更多...", "Loading more...")
+                                hasMore -> tr("上滑或点击加载更多 (${assets.size}/$totalCount)", "Scroll or tap to load more (${assets.size}/$totalCount)")
+                                else -> tr("已加载全部 $totalCount 项", "All $totalCount items loaded")
                             },
                             fontSize = 11.sp,
                             color = if (hasMore) PrimaryPurpleLight else TextHint
@@ -721,7 +723,7 @@ fun StudioAssetScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(selectedAsset.filename, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("点击查看大图 / 播放视频", fontSize = 12.sp, color = PrimaryPurpleLight)
+                        Text(tr("点击查看大图 / 播放视频", "Tap to view full image / play video"), fontSize = 12.sp, color = PrimaryPurpleLight)
                     }
                 }
 
@@ -746,9 +748,9 @@ fun StudioAssetScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("资源源数据", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                            Text(tr("资源源数据", "Metadata"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
                             if (isLoadingMeta) {
-                                Text("读取中...", fontSize = 11.sp, color = TextHint)
+                                Text(tr("读取中...", "Loading..."), fontSize = 11.sp, color = TextHint)
                             }
                         }
 
@@ -770,40 +772,40 @@ fun StudioAssetScreen(
                         val prompt = meta?.get("prompt")?.jsonPrimitive?.contentOrNull
 
                         val infoPairs = buildList {
-                            if (w != null && h != null) add("分辨率" to "${w} × ${h}")
-                            else assetMetaMap[selectedAsset.uniqueKey]?.let { add("规格" to it) }
+                            if (w != null && h != null) add(tr("分辨率", "Resolution") to "${w} × ${h}")
+                            else assetMetaMap[selectedAsset.uniqueKey]?.let { add(tr("规格", "Size") to it) }
                             if (sizeBytes != null) {
                                 val sizeStr = when {
                                     sizeBytes >= 1024L * 1024L -> String.format(Locale.US, "%.2f MB", sizeBytes / (1024.0 * 1024.0))
                                     sizeBytes >= 1024L -> String.format(Locale.US, "%.1f KB", sizeBytes / 1024.0)
                                     else -> "${sizeBytes} B"
                                 }
-                                add("大小" to sizeStr)
+                                add(tr("大小", "File Size") to sizeStr)
                             }
                             val fmtText = listOfNotNull(format, codec).distinct().joinToString(" · ")
-                            if (fmtText.isNotBlank()) add("格式" to fmtText)
+                            if (fmtText.isNotBlank()) add(tr("格式", "Format") to fmtText)
                             if (durationSec != null) {
                                 val fpsPart = if (fps != null) " · ${fps}fps" else ""
-                                add("时长" to "${durationSec}s$fpsPart")
+                                add(tr("时长", "Duration") to "${durationSec}s$fpsPart")
                             }
                             if (createdAt != null && createdAt > 0L) {
                                 val tsStr = remember(createdAt) {
                                     SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(createdAt))
                                 }
-                                add("时间" to tsStr)
+                                add(tr("时间", "Time") to tsStr)
                             }
-                            if (!model.isNullOrBlank()) add("模型" to model)
+                            if (!model.isNullOrBlank()) add(tr("模型", "Model") to model)
                             val sampleParts = listOfNotNull(
-                                steps?.let { "${it}步" },
+                                steps?.let { tr("${it}步", "${it} steps") },
                                 cfg?.let { "CFG $it" },
                                 sampler
                             ).joinToString(" · ")
-                            if (sampleParts.isNotBlank()) add("采样" to sampleParts)
-                            if (!seed.isNullOrBlank()) add("种子" to seed)
+                            if (sampleParts.isNotBlank()) add(tr("采样", "Sampling") to sampleParts)
+                            if (!seed.isNullOrBlank()) add(tr("种子", "Seed") to seed)
                         }
 
                         if (infoPairs.isEmpty() && !isLoadingMeta) {
-                            Text("目录: ${selectedAsset.type.ifBlank { "output" }}", fontSize = 11.sp, color = TextHint)
+                            Text(tr("目录: ${selectedAsset.type.ifBlank { "output" }}", "Dir: ${selectedAsset.type.ifBlank { "output" }}"), fontSize = 11.sp, color = TextHint)
                         } else {
                             infoPairs.chunked(2).forEach { rowPairs ->
                                 Row(
@@ -834,9 +836,9 @@ fun StudioAssetScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("提示词", fontSize = 10.sp, color = TextHint)
+                                Text(tr("提示词", "Prompt"), fontSize = 10.sp, color = TextHint)
                                 Text(
-                                    text = "复制",
+                                    text = tr("复制", "Copy"),
                                     fontSize = 11.sp,
                                     color = PrimaryPurpleLight,
                                     modifier = Modifier
@@ -867,7 +869,7 @@ fun StudioAssetScreen(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("全屏预览", color = TextPrimary, fontSize = 13.sp)
+                        Text(tr("全屏预览", "Preview"), color = TextPrimary, fontSize = 13.sp)
                     }
                     OutlinedButton(
                         onClick = {
@@ -879,7 +881,7 @@ fun StudioAssetScreen(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("保存到相册", color = TextPrimary, fontSize = 13.sp, maxLines = 1)
+                        Text(tr("保存到相册", "Save"), color = TextPrimary, fontSize = 13.sp, maxLines = 1)
                     }
                 }
                 val isMarkedNsfw = selectedAsset.matchesKeySet(nsfwAssetKeys)
@@ -897,7 +899,7 @@ fun StudioAssetScreen(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (isMarkedNsfw) "取消 NSFW" else "标记为 NSFW",
+                        text = if (isMarkedNsfw) tr("取消 NSFW", "Unmark NSFW") else tr("标记为 NSFW", "Mark NSFW"),
                         color = if (isMarkedNsfw) SemanticRose else TextPrimary,
                         fontSize = 13.sp
                     )
@@ -912,8 +914,8 @@ fun StudioAssetScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             containerColor = SurfaceDark,
-            title = { Text("确认删除 ${toDelete.size} 项资产？", color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
-            text = { Text("将直接物理删除服务端 output 目录中的对应文件，不可恢复。", color = TextSecondary, fontSize = 13.sp) },
+            title = { Text(tr("确认删除 ${toDelete.size} 项资产？", "Delete ${toDelete.size} assets?"), color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
+            text = { Text(tr("将直接物理删除服务端 output 目录中的对应文件，不可恢复。", "This will permanently delete the files from the server directory."), color = TextSecondary, fontSize = 13.sp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -924,12 +926,12 @@ fun StudioAssetScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = SemanticRose)
                 ) {
-                    Text("删除", color = Color.White)
+                    Text(tr("删除", "Delete"), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("取消", color = TextSecondary)
+                    Text(tr("取消", "Cancel"), color = TextSecondary)
                 }
             }
         )
@@ -1054,7 +1056,7 @@ fun StudioAssetScreen(
                                             }
                                             mediaPlayer.setOnErrorListener { _, what, extra ->
                                                 if (!released) {
-                                                    audioError = "播放失败 ($what/$extra)"
+                                                    audioError = AppI18n.tr("播放失败 ($what/$extra)", "Playback error ($what/$extra)")
                                                     isPrepared = false
                                                     isPlaying = false
                                                 }
@@ -1062,7 +1064,7 @@ fun StudioAssetScreen(
                                             }
                                             mediaPlayer.prepareAsync()
                                         } catch (e: Exception) {
-                                            audioError = e.message ?: "无法加载音频"
+                                            audioError = e.message ?: AppI18n.tr("无法加载音频", "Failed to load audio")
                                         }
                                         onDispose {
                                             released = true
@@ -1141,7 +1143,7 @@ fun StudioAssetScreen(
                                                                 strokeWidth = 2.dp,
                                                                 color = PrimaryPurple
                                                             )
-                                                            Text("正在加载音频...", color = TextSecondary, fontSize = 13.sp)
+                                                            Text(tr("正在加载音频...", "Loading audio..."), color = TextSecondary, fontSize = 13.sp)
                                                         }
                                                     }
                                                     else -> {
@@ -1194,7 +1196,7 @@ fun StudioAssetScreen(
                                                             Box(contentAlignment = Alignment.Center) {
                                                                 Icon(
                                                                     imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                                                    contentDescription = if (isPlaying) "暂停" else "播放",
+                                                                    contentDescription = if (isPlaying) tr("暂停", "Pause") else tr("播放", "Play"),
                                                                     tint = Color.White,
                                                                     modifier = Modifier.size(30.dp)
                                                                 )
@@ -1273,7 +1275,7 @@ fun StudioAssetScreen(
                                 }
                                 textContent = loaded
                             } catch (e: Exception) {
-                                textError = e.message ?: "加载文本失败"
+                                textError = e.message ?: AppI18n.tr("加载文本失败", "Failed to load text")
                             }
                         }
 
@@ -1332,7 +1334,7 @@ fun StudioAssetScreen(
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Text(
-                                                text = if (copied) "已复制" else "复制",
+                                                text = if (copied) tr("已复制", "Copied") else tr("复制", "Copy"),
                                                 color = if (copied) SemanticGreen else PrimaryPurpleLight,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Medium
@@ -1358,7 +1360,7 @@ fun StudioAssetScreen(
                                     when {
                                         textError != null -> {
                                             Text(
-                                                text = "读取失败: $textError",
+                                                text = tr("读取失败: $textError", "Load failed: $textError"),
                                                 color = SemanticRose,
                                                 fontSize = 14.sp,
                                                 modifier = Modifier.align(Alignment.Center)
@@ -1372,7 +1374,7 @@ fun StudioAssetScreen(
                                             ) {
                                                 CircularProgressIndicator(color = PrimaryPurple)
                                                 Text(
-                                                    "正在加载文本...",
+                                                    tr("正在加载文本...", "Loading text..."),
                                                     color = Color.White.copy(alpha = 0.8f),
                                                     fontSize = 13.sp
                                                 )
@@ -1381,7 +1383,7 @@ fun StudioAssetScreen(
                                         else -> {
                                             SelectionContainer {
                                                 Text(
-                                                    text = textContent.orEmpty().ifBlank { "(空文本)" },
+                                                    text = textContent.orEmpty().ifBlank { tr("(空文本)", "(Empty)") },
                                                     color = TextPrimary,
                                                     fontSize = 14.sp,
                                                     lineHeight = 22.sp,
@@ -1439,7 +1441,7 @@ fun StudioAssetScreen(
                                             .clickable { retryTrigger++ }
                                     ) {
                                         Text(
-                                            text = "正在加载原图...",
+                                            text = tr("正在加载原图...", "Loading full image..."),
                                             color = Color.White.copy(alpha = 0.85f),
                                             fontSize = 12.sp,
                                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
@@ -1491,7 +1493,7 @@ fun StudioAssetScreen(
                         .statusBarsPadding()
                         .padding(12.dp)
                 ) {
-                    Icon(Icons.Rounded.Close, "关闭", tint = Color.White)
+                    Icon(Icons.Rounded.Close, tr("关闭", "Close"), tint = Color.White)
                 }
             }
         }

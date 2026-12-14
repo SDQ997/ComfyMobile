@@ -46,6 +46,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.comfyui.mobile.data.models.HistoryAssetItem
+import com.comfyui.mobile.ui.i18n.AppI18n
+import com.comfyui.mobile.ui.i18n.tr
 import com.comfyui.mobile.ui.theme.*
 import kotlin.math.roundToInt
 
@@ -54,11 +56,14 @@ private enum class ToolSubPage {
     IMAGE_COMPARE
 }
 
-private enum class CompareMode(val label: String) {
-    SIDE_BY_SIDE("并排对比"),
-    TOP_BOTTOM("上下对比"),
-    SLIDE_HORIZONTAL("左右滑动"),
-    SLIDE_VERTICAL("上下滑动")
+private enum class CompareMode(val zhLabel: String, val enLabel: String) {
+    SIDE_BY_SIDE("并排对比", "Side by Side"),
+    TOP_BOTTOM("上下对比", "Top / Bottom"),
+    SLIDE_HORIZONTAL("左右滑动", "H-Slider"),
+    SLIDE_VERTICAL("上下滑动", "V-Slider");
+
+    val label: String
+        get() = AppI18n.tr(zhLabel, enLabel)
 }
 
 private data class CompareImageItem(
@@ -110,7 +115,7 @@ private fun ToolsHomePage(onOpenImageCompare: () -> Unit) {
     ) {
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "实用工具",
+            text = tr("实用工具", "Tools"),
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = TextPrimary
@@ -146,7 +151,7 @@ private fun ToolsHomePage(onOpenImageCompare: () -> Unit) {
                     )
                 }
                 Text(
-                    text = "图像对比",
+                    text = tr("图像对比", "Image Compare"),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextPrimary,
@@ -188,8 +193,8 @@ private fun ImageCompareToolPage(
     val localImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         val slot = pickingSlot
         if (uri != null && slot != null) {
-            val name = resolveUriDisplayName(context, uri) ?: "本地图片"
-            val item = CompareImageItem(model = uri, label = name, sourceTag = "本地")
+            val name = resolveUriDisplayName(context, uri) ?: AppI18n.tr("本地图片", "Local Image")
+            val item = CompareImageItem(model = uri, label = name, sourceTag = AppI18n.tr("本地", "Local"))
             if (slot == 0) imageA = item else imageB = item
         }
         pickingSlot = null
@@ -222,7 +227,7 @@ private fun ImageCompareToolPage(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = tr("返回", "Back"),
                         tint = TextPrimary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -251,11 +256,11 @@ private fun ImageCompareToolPage(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Fullscreen,
-                            contentDescription = "全屏",
+                            contentDescription = tr("全屏", "Fullscreen"),
                             tint = TextPrimary,
                             modifier = Modifier.size(16.dp)
                         )
-                        Text("全屏", fontSize = 12.sp, color = TextPrimary)
+                        Text(tr("全屏", "Fullscreen"), fontSize = 12.sp, color = TextPrimary)
                     }
                 }
             }
@@ -268,7 +273,7 @@ private fun ImageCompareToolPage(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CompareImageSlotCard(
-                slotTitle = "图 A",
+                slotTitle = tr("图 A", "Image A"),
                 item = imageA,
                 accentColor = PrimaryPurpleLight,
                 onClick = { pickingSlot = 0 },
@@ -290,14 +295,14 @@ private fun ImageCompareToolPage(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Rounded.SwapHoriz,
-                        contentDescription = "交换 A/B",
+                        contentDescription = tr("交换 A/B", "Swap A/B"),
                         tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                 }
             }
             CompareImageSlotCard(
-                slotTitle = "图 B",
+                slotTitle = tr("图 B", "Image B"),
                 item = imageB,
                 accentColor = AccentCyan,
                 onClick = { pickingSlot = 1 },
@@ -361,13 +366,13 @@ private fun ImageCompareToolPage(
                         modifier = Modifier.size(40.dp)
                     )
                     Text(
-                        text = "请选择图 A 与图 B 开始对比",
+                        text = tr("请选择图 A 与图 B 开始对比", "Select Image A and Image B to compare"),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         color = TextSecondary
                     )
                     Text(
-                        text = "支持从本地相册、服务端 input 或 output 选图",
+                        text = tr("支持从本地相册、服务端 input 或 output 选图", "Pick from device gallery, server input, or output"),
                         fontSize = 12.sp,
                         color = TextHint
                     )
@@ -387,25 +392,25 @@ private fun ImageCompareToolPage(
 
     // 选择图片来源弹窗（本地 / input / output）
     if (pickingSlot != null && serverPickerDir == null) {
-        val slotName = if (pickingSlot == 0) "图 A" else "图 B"
+        val slotName = if (pickingSlot == 0) tr("图 A", "Image A") else tr("图 B", "Image B")
         AlertDialog(
             onDismissRequest = { pickingSlot = null },
             containerColor = SurfaceDark,
             title = {
-                Text("选择$slotName 来源", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(tr("选择$slotName 来源", "Select $slotName Source"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SourceOptionButton(
                         icon = Icons.Rounded.PhotoLibrary,
-                        title = "本地相册",
-                        subtitle = "从手机相册或文件选择图片",
+                        title = tr("本地相册", "Device Gallery"),
+                        subtitle = tr("从手机相册或文件选择图片", "Choose an image from phone gallery or files"),
                         onClick = { localImageLauncher.launch("image/*") }
                     )
                     SourceOptionButton(
                         icon = Icons.AutoMirrored.Rounded.Input,
-                        title = "服务端 input",
-                        subtitle = "从 ComfyUI 输入目录选择图片",
+                        title = tr("服务端 input", "Server input"),
+                        subtitle = tr("从 ComfyUI 输入目录选择图片", "Choose from ComfyUI input directory"),
                         onClick = {
                             serverPickerDir = "input"
                             onLoadPickerAssets("image", "input")
@@ -413,8 +418,8 @@ private fun ImageCompareToolPage(
                     )
                     SourceOptionButton(
                         icon = Icons.Rounded.Collections,
-                        title = "服务端 output",
-                        subtitle = "从 ComfyUI 生成输出目录选择图片",
+                        title = tr("服务端 output", "Server output"),
+                        subtitle = tr("从 ComfyUI 生成输出目录选择图片", "Choose from ComfyUI output directory"),
                         onClick = {
                             serverPickerDir = "output"
                             onLoadPickerAssets("image", "output")
@@ -424,7 +429,7 @@ private fun ImageCompareToolPage(
             },
             confirmButton = {
                 TextButton(onClick = { pickingSlot = null }) {
-                    Text("取消", color = TextSecondary)
+                    Text(tr("取消", "Cancel"), color = TextSecondary)
                 }
             }
         )
@@ -460,7 +465,7 @@ private fun ImageCompareToolPage(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "选择服务端 $dir 图片",
+                            text = tr("选择服务端 $dir 图片", "Select Server $dir Image"),
                             color = TextPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
@@ -471,7 +476,7 @@ private fun ImageCompareToolPage(
                                 pickingSlot = null
                             }
                         ) {
-                            Icon(Icons.Rounded.Close, "关闭", tint = TextSecondary)
+                            Icon(Icons.Rounded.Close, tr("关闭", "Close"), tint = TextSecondary)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -481,7 +486,7 @@ private fun ImageCompareToolPage(
                         }
                     } else if (filteredAssets.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("当前 $dir 目录暂无可选图片", color = TextHint, fontSize = 13.sp)
+                            Text(tr("当前 $dir 目录暂无可选图片", "No images in $dir directory"), color = TextHint, fontSize = 13.sp)
                         }
                     } else {
                         LazyVerticalGrid(
@@ -528,7 +533,7 @@ private fun ImageCompareToolPage(
                                             onClick = onLoadMorePickerAssets
                                         ) {
                                             Text(
-                                                text = if (isLoadingPicker) "加载中..." else "加载更多",
+                                                text = if (isLoadingPicker) tr("加载中...", "Loading...") else tr("加载更多", "Load More"),
                                                 color = PrimaryPurpleLight
                                             )
                                         }
@@ -568,7 +573,7 @@ private fun ImageCompareToolPage(
                         .statusBarsPadding()
                         .padding(12.dp)
                 ) {
-                    Icon(Icons.Rounded.Close, "关闭全屏", tint = Color.White)
+                    Icon(Icons.Rounded.Close, tr("关闭全屏", "Close Fullscreen"), tint = Color.White)
                 }
                 Row(
                     modifier = Modifier
@@ -661,7 +666,7 @@ private fun CompareImageSlotCard(
                     }
                 }
                 Text(
-                    text = item?.label ?: "点击选择图片",
+                    text = item?.label ?: tr("点击选择图片", "Tap to select"),
                     fontSize = 11.sp,
                     color = if (item != null) TextPrimary else TextHint,
                     maxLines = 1,
@@ -805,7 +810,7 @@ private fun ImageCompareCanvas(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.CompareArrows,
-                                contentDescription = "滑动对比",
+                                contentDescription = tr("滑动对比", "Slide Compare"),
                                 tint = BackgroundDark,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -889,7 +894,7 @@ private fun ImageCompareCanvas(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.UnfoldMore,
-                                contentDescription = "上下滑动对比",
+                                contentDescription = tr("上下滑动对比", "Vertical Slide Compare"),
                                 tint = BackgroundDark,
                                 modifier = Modifier.size(20.dp)
                             )

@@ -35,6 +35,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.comfyui.mobile.data.models.HistoryAssetItem
+import com.comfyui.mobile.ui.i18n.AppLanguage
+import com.comfyui.mobile.ui.i18n.LocalAppLanguage
+import com.comfyui.mobile.ui.i18n.tr
 import com.comfyui.mobile.ui.studio.*
 import com.comfyui.mobile.ui.theme.*
 
@@ -49,12 +52,20 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class StudioTab(val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector) {
-    STUDIO("创作", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
-    TASKS("任务", Icons.Rounded.Bolt, Icons.Outlined.Bolt),
-    ASSETS("资产", Icons.Rounded.PhotoLibrary, Icons.Outlined.PhotoLibrary),
-    TOOLS("工具", Icons.Rounded.Build, Icons.Outlined.Build),
-    SETTINGS("设置", Icons.Rounded.Settings, Icons.Outlined.Settings)
+enum class StudioTab(
+    val labelZh: String,
+    val labelEn: String,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
+) {
+    STUDIO("创作", "Create", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
+    TASKS("任务", "Tasks", Icons.Rounded.Bolt, Icons.Outlined.Bolt),
+    ASSETS("资产", "Assets", Icons.Rounded.PhotoLibrary, Icons.Outlined.PhotoLibrary),
+    TOOLS("工具", "Tools", Icons.Rounded.Build, Icons.Outlined.Build),
+    SETTINGS("设置", "Settings", Icons.Rounded.Settings, Icons.Outlined.Settings);
+
+    @Composable
+    fun label(): String = tr(labelZh, labelEn)
 }
 
 @Composable
@@ -78,6 +89,7 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
     val autoCleanup by vm.autoCleanup.collectAsStateWithLifecycle()
     val nsfwMode by vm.nsfwMode.collectAsStateWithLifecycle()
     val fullDurationFormat by vm.fullDurationFormat.collectAsStateWithLifecycle()
+    val appLanguage by vm.appLanguage.collectAsStateWithLifecycle()
     val accessToken by vm.accessToken.collectAsStateWithLifecycle()
     val hiddenAssetKeys by vm.hiddenAssetKeys.collectAsStateWithLifecycle()
     val nsfwAssetKeys by vm.nsfwAssetKeys.collectAsStateWithLifecycle()
@@ -153,6 +165,8 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
         vm.closeWorkflow()
     }
 
+    CompositionLocalProvider(LocalAppLanguage provides appLanguage) {
+    val uploadingBlockedMsg = tr("图片正在上传中，请稍候...", "Uploading media, please wait...")
     Scaffold(
         containerColor = BackgroundDark
     ) { innerPadding ->
@@ -200,7 +214,7 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
                     loraSearchHistory = loraSearchHistory,
                     onAddLoraSearchHistory = { vm.addLoraSearchHistory(it) },
                     onRemoveLoraSearchHistory = { vm.removeLoraSearchHistory(it) },
-                    onUploadingBlocked = { vm.showToastMessage("图片正在上传中，请稍候...") },
+                    onUploadingBlocked = { vm.showToastMessage(uploadingBlockedMsg) },
                     onSubmit = {
                         vm.submitCurrentWorkflow {
                             vm.closeWorkflow()
@@ -239,7 +253,7 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
                                         .background(if (isNodeConnected) nodeBlue else TextHint)
                                 )
                                 Text(
-                                    text = if (isNodeConnected) "Node 已连" else "Node 未连",
+                                    text = if (isNodeConnected) tr("Node 已连", "Node Online") else tr("Node 未连", "Node Offline"),
                                     fontSize = 11.sp,
                                     color = if (isNodeConnected) nodeBlue else TextSecondary,
                                     fontWeight = FontWeight.Medium
@@ -266,7 +280,7 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
                                         .background(if (isConnected) SemanticGreen else TextHint)
                                 )
                                 Text(
-                                    text = if (isConnected) "ComfyUI 已连接" else "未连接 · 点击设置",
+                                    text = if (isConnected) tr("ComfyUI 已连接", "ComfyUI Online") else tr("未连接 · 点击设置", "Disconnected · Settings"),
                                     fontSize = 11.sp,
                                     color = if (isConnected) SemanticGreen else TextSecondary,
                                     fontWeight = FontWeight.Medium
@@ -367,6 +381,7 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
                                 autoCleanup = autoCleanup,
                                 nsfwMode = nsfwMode,
                                 fullDurationFormat = fullDurationFormat,
+                                appLanguage = appLanguage,
                                 accessToken = accessToken,
                                 isConnected = isConnected,
                                 isNodeConnected = isNodeConnected,
@@ -388,6 +403,7 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
                                 onToggleAutoCleanup = { vm.setAutoCleanup(it) },
                                 onToggleNsfwMode = { vm.setNsfwMode(it) },
                                 onToggleFullDurationFormat = { vm.setFullDurationFormat(it) },
+                                onChangeLanguage = { vm.setAppLanguage(it) },
                                 onSaveAccessToken = { vm.saveAccessToken(it) },
                                 onRefreshSchema = { vm.syncAllFromServer(forceRefreshSchema = true) },
                                 onAddPreset = { name, content, wfPaths, isNsfw -> vm.addPromptPreset(name, content, wfPaths, isNsfw) },
@@ -447,6 +463,7 @@ fun StudioApp(vm: StudioViewModel = viewModel()) {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -495,7 +512,7 @@ private fun StudioBottomBar(
                             ) {
                                 Icon(
                                     imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    contentDescription = tab.label,
+                                    contentDescription = tab.label(),
                                     tint = if (selected) TextPrimary else TextHint,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -523,7 +540,7 @@ private fun StudioBottomBar(
                         }
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = tab.label,
+                            text = tab.label(),
                             fontSize = 11.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (selected) TextPrimary else TextHint

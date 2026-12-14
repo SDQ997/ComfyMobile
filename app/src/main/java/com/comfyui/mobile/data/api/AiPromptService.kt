@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.comfyui.mobile.data.models.AiConfig
 import com.comfyui.mobile.data.models.PromptSkill
+import com.comfyui.mobile.ui.i18n.AppI18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -53,7 +54,7 @@ object AiPromptService {
     ): Result<String> = withContext(Dispatchers.IO) {
         val base = aiConfig.baseUrl.trim().trimEnd('/')
         if (base.isBlank() || aiConfig.apiKey.isBlank() || aiConfig.model.isBlank()) {
-            return@withContext Result.failure(IOException("请先在设置中完整配置 AI 接口地址、API Key 和模型"))
+            return@withContext Result.failure(IOException(tr("请先在设置中完整配置 AI 接口地址、API Key 和模型", "Please configure AI Base URL, API Key and Model in Settings")))
         }
         val endpoint = if (base.endsWith("/chat/completions")) base else "$base/chat/completions"
 
@@ -97,7 +98,7 @@ object AiPromptService {
             client.newCall(request).execute().use { response ->
                 val raw = response.body?.string() ?: ""
                 if (!response.isSuccessful) {
-                    return@withContext Result.failure(IOException("AI 请求失败 (${response.code}): ${raw.take(180)}"))
+                    return@withContext Result.failure(IOException(tr("AI 请求失败 (${response.code}): ${raw.take(180)}", "AI request failed (${response.code}): ${raw.take(180)}")))
                 }
                 val root = json.parseToJsonElement(raw).jsonObject
                 val content = root["choices"]?.jsonArray
@@ -105,7 +106,7 @@ object AiPromptService {
                     ?.get("message")?.jsonObject
                     ?.get("content")?.jsonPrimitive?.content
                     ?.trim()
-                    ?: return@withContext Result.failure(IOException("AI 返回内容为空"))
+                    ?: return@withContext Result.failure(IOException(tr("AI 返回内容为空", "AI returned empty content")))
                 Result.success(content)
             }
         } catch (e: Exception) {
@@ -119,7 +120,7 @@ object AiPromptService {
     suspend fun testConnection(aiConfig: AiConfig): Result<Long> = withContext(Dispatchers.IO) {
         val base = aiConfig.baseUrl.trim().trimEnd('/')
         if (base.isBlank() || aiConfig.apiKey.isBlank() || aiConfig.model.isBlank()) {
-            return@withContext Result.failure(IOException("请先填写完整的 Base URL、API Key 和模型名称"))
+            return@withContext Result.failure(IOException(tr("请先填写完整的 Base URL、API Key 和模型名称", "Please fill in Base URL, API Key, and Model")))
         }
         val endpoint = if (base.endsWith("/chat/completions")) base else "$base/chat/completions"
         val payload = buildJsonObject {
@@ -164,7 +165,7 @@ object AiPromptService {
      */
     suspend fun importSkillFromUris(context: Context, uris: List<Uri>): Result<ImportedSkillBundle> =
         withContext(Dispatchers.IO) {
-            if (uris.isEmpty()) return@withContext Result.failure(IOException("未选择文件"))
+            if (uris.isEmpty()) return@withContext Result.failure(IOException(tr("未选择文件", "No file selected")))
             val entries = mutableListOf<Pair<String, String>>()
 
             uris.forEach { uri ->
@@ -197,7 +198,7 @@ object AiPromptService {
             }
 
             if (entries.isEmpty()) {
-                return@withContext Result.failure(IOException("未读取到有效的文本/Markdown 内容"))
+                return@withContext Result.failure(IOException(tr("未读取到有效的文本/Markdown 内容", "No valid text/Markdown content found")))
             }
 
             // 将 SKILL.md 排在最前面，其余按文件名排序
@@ -210,10 +211,10 @@ object AiPromptService {
             val merged = sorted.joinToString("\n\n") { (name, content) ->
                 if (sorted.size == 1) content else "=== $name ===\n$content"
             }
-            val firstZipOrFile = getFileName(context, uris.first()) ?: "自定义 Skill"
+            val firstZipOrFile = getFileName(context, uris.first()) ?: tr("自定义 Skill", "Custom Skill")
             val suggestedName = firstZipOrFile
                 .substringBeforeLast('.')
-                .ifBlank { "自定义 Skill" }
+                .ifBlank { tr("自定义 Skill", "Custom Skill") }
 
             Result.success(
                 ImportedSkillBundle(

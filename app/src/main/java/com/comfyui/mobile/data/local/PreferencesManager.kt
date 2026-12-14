@@ -14,6 +14,7 @@ import com.comfyui.mobile.data.models.CacheConfig
 import com.comfyui.mobile.data.models.ConnectionConfig
 import com.comfyui.mobile.data.models.PromptPreset
 import com.comfyui.mobile.data.models.PromptSkill
+import com.comfyui.mobile.ui.i18n.AppLanguage
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "comfyui_settings")
 
@@ -53,6 +54,7 @@ class PreferencesManager(private val context: Context) {
         private val KEY_WORKFLOW_DRAFTS = stringPreferencesKey("workflow_drafts_json")
         private val KEY_PENDING_PROMPTS = stringPreferencesKey("pending_prompts_json")
         private val KEY_LORA_SEARCH_HISTORY = stringPreferencesKey("lora_search_history")
+        private val KEY_APP_LANGUAGE = stringPreferencesKey("app_language")
 
         val DEFAULT_PRESETS = listOf(
             PromptPreset("p1", "画质增强", "masterpiece, best quality, 8k, ultra detailed"),
@@ -642,6 +644,17 @@ class PreferencesManager(private val context: Context) {
     suspend fun saveAiConfig(config: AiConfig) {
         context.dataStore.edit { prefs ->
             prefs[KEY_AI_CONFIG] = json.encodeToString(config)
+        }
+    }
+
+    /** 应用语言设置（默认简体中文） */
+    val appLanguage: Flow<AppLanguage> = context.dataStore.data.map { prefs ->
+        AppLanguage.fromCode(prefs[KEY_APP_LANGUAGE])
+    }
+
+    suspend fun setAppLanguage(lang: AppLanguage) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_APP_LANGUAGE] = lang.code
         }
     }
 

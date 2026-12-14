@@ -5,6 +5,7 @@ import com.comfyui.mobile.data.models.MobileFieldType
 import com.comfyui.mobile.data.models.MobileNodeField
 import com.comfyui.mobile.data.models.MobileWorkflowItem
 import com.comfyui.mobile.data.models.WorkflowCategory
+import com.comfyui.mobile.ui.i18n.AppI18n.tr
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -63,7 +64,7 @@ object MobileWorkflowParser {
             val metaTitle = nodeObj["_meta"]?.jsonObject?.get("title")?.jsonPrimitive?.content ?: ""
             if (!metaTitle.startsWith(MOBILE_PREFIX, ignoreCase = true)) return@forEach
 
-            val displayTitle = metaTitle.substring(MOBILE_PREFIX.length).trim().ifBlank { "参数 $nodeId" }
+            val displayTitle = metaTitle.substring(MOBILE_PREFIX.length).trim().ifBlank { tr("参数 $nodeId", "Param $nodeId") }
             val classType = nodeObj["class_type"]?.jsonPrimitive?.content ?: ""
             val inputs = nodeObj["inputs"]?.jsonObject ?: return@forEach
 
@@ -132,7 +133,7 @@ object MobileWorkflowParser {
                                 id = "${nodeId}___director_start_image__",
                                 nodeId = nodeId,
                                 classType = classType,
-                                nodeTitle = "输入图片",
+                                nodeTitle = tr("输入图片", "Input Image"),
                                 inputKey = "__director_start_image__",
                                 fieldType = MobileFieldType.IMAGE,
                                 value = ""
@@ -144,7 +145,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}_global_prompt",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "提示词",
+                            nodeTitle = tr("提示词", "Prompt"),
                             inputKey = "global_prompt",
                             fieldType = MobileFieldType.PROMPT,
                             value = globalPrompt
@@ -164,7 +165,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_duration_sec__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "时长 (秒)",
+                            nodeTitle = tr("时长 (秒)", "Duration (s)"),
                             inputKey = "__director_duration_sec__",
                             fieldType = MobileFieldType.INT_NUMBER,
                             value = segDuration
@@ -188,7 +189,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_aspect_ratio__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "分辨率比例",
+                            nodeTitle = tr("分辨率比例", "Aspect Ratio"),
                             inputKey = "__director_aspect_ratio__",
                             fieldType = MobileFieldType.COMBO,
                             value = rawRatio,
@@ -202,7 +203,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_megapixels__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "百万像素",
+                            nodeTitle = tr("百万像素", "Megapixels"),
                             inputKey = "__director_megapixels__",
                             fieldType = MobileFieldType.FLOAT_SLIDER,
                             value = megapixels,
@@ -217,7 +218,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_frame_rate__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "帧率",
+                            nodeTitle = tr("帧率", "FPS"),
                             inputKey = "__director_frame_rate__",
                             fieldType = MobileFieldType.INT_NUMBER,
                             value = fps
@@ -233,7 +234,7 @@ object MobileWorkflowParser {
                                 id = "${nodeId}___director_ref_image_${i}__",
                                 nodeId = nodeId,
                                 classType = classType,
-                                nodeTitle = "参考图 $i",
+                                nodeTitle = tr("参考图 $i", "Ref Image $i"),
                                 inputKey = "__director_ref_image_${i}__",
                                 fieldType = MobileFieldType.IMAGE,
                                 value = ""
@@ -246,7 +247,7 @@ object MobileWorkflowParser {
                                 id = "${nodeId}___director_ref_video_${i}__",
                                 nodeId = nodeId,
                                 classType = classType,
-                                nodeTitle = "参考视频 $i",
+                                nodeTitle = tr("参考视频 $i", "Ref Video $i"),
                                 inputKey = "__director_ref_video_${i}__",
                                 fieldType = MobileFieldType.VIDEO,
                                 value = ""
@@ -259,7 +260,7 @@ object MobileWorkflowParser {
                                 id = "${nodeId}___director_ref_audio_${i}__",
                                 nodeId = nodeId,
                                 classType = classType,
-                                nodeTitle = "参考音频 $i",
+                                nodeTitle = tr("参考音频 $i", "Ref Audio $i"),
                                 inputKey = "__director_ref_audio_${i}__",
                                 fieldType = MobileFieldType.AUDIO,
                                 value = ""
@@ -271,7 +272,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}_global_prompt",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "提示词",
+                            nodeTitle = tr("提示词", "Prompt"),
                             inputKey = "global_prompt",
                             fieldType = MobileFieldType.PROMPT,
                             value = globalPrompt
@@ -287,7 +288,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_duration_sec__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "时长 (秒)",
+                            nodeTitle = tr("时长 (秒)", "Duration (s)"),
                             inputKey = "__director_duration_sec__",
                             fieldType = MobileFieldType.INT_NUMBER,
                             value = segDuration
@@ -311,7 +312,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_aspect_ratio__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "分辨率比例",
+                            nodeTitle = tr("分辨率比例", "Aspect Ratio"),
                             inputKey = "__director_aspect_ratio__",
                             fieldType = MobileFieldType.COMBO,
                             value = rawRatio,
@@ -325,7 +326,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_megapixels__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "百万像素",
+                            nodeTitle = tr("百万像素", "Megapixels"),
                             inputKey = "__director_megapixels__",
                             fieldType = MobileFieldType.FLOAT_SLIDER,
                             value = megapixels,
@@ -340,7 +341,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_frame_rate__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "帧率",
+                            nodeTitle = tr("帧率", "FPS"),
                             inputKey = "__director_frame_rate__",
                             fieldType = MobileFieldType.INT_NUMBER,
                             value = fps
@@ -355,7 +356,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_start_image__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "首帧图 1",
+                            nodeTitle = tr("首帧图 1", "First Frame 1"),
                             inputKey = "__director_start_image__",
                             fieldType = MobileFieldType.IMAGE,
                             value = ""
@@ -366,7 +367,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_end_image__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "尾帧图 2",
+                            nodeTitle = tr("尾帧图 2", "Last Frame 2"),
                             inputKey = "__director_end_image__",
                             fieldType = MobileFieldType.IMAGE,
                             value = ""
@@ -377,7 +378,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}_global_prompt",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "提示词",
+                            nodeTitle = tr("提示词", "Prompt"),
                             inputKey = "global_prompt",
                             fieldType = MobileFieldType.PROMPT,
                             value = globalPrompt
@@ -390,7 +391,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_duration_sec__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "时长 (秒)",
+                            nodeTitle = tr("时长 (秒)", "Duration (s)"),
                             inputKey = "__director_duration_sec__",
                             fieldType = MobileFieldType.INT_NUMBER,
                             value = durationSec
@@ -414,7 +415,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_aspect_ratio__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "分辨率比例",
+                            nodeTitle = tr("分辨率比例", "Aspect Ratio"),
                             inputKey = "__director_aspect_ratio__",
                             fieldType = MobileFieldType.COMBO,
                             value = rawRatio,
@@ -428,7 +429,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_megapixels__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "百万像素",
+                            nodeTitle = tr("百万像素", "Megapixels"),
                             inputKey = "__director_megapixels__",
                             fieldType = MobileFieldType.FLOAT_SLIDER,
                             value = megapixels,
@@ -443,7 +444,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}___director_frame_rate__",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "帧率",
+                            nodeTitle = tr("帧率", "FPS"),
                             inputKey = "__director_frame_rate__",
                             fieldType = MobileFieldType.INT_NUMBER,
                             value = fps
@@ -458,7 +459,7 @@ object MobileWorkflowParser {
                         id = "${nodeId}___director_video__",
                         nodeId = nodeId,
                         classType = classType,
-                        nodeTitle = "加载视频",
+                        nodeTitle = tr("加载视频", "Load Video"),
                         inputKey = "__director_video__",
                         fieldType = MobileFieldType.VIDEO,
                         value = ""
@@ -469,7 +470,7 @@ object MobileWorkflowParser {
                         id = "${nodeId}_global_prompt",
                         nodeId = nodeId,
                         classType = classType,
-                        nodeTitle = "提示词",
+                        nodeTitle = tr("提示词", "Prompt"),
                         inputKey = "global_prompt",
                         fieldType = MobileFieldType.PROMPT,
                         value = globalPrompt
@@ -483,7 +484,7 @@ object MobileWorkflowParser {
                         id = "${nodeId}___director_long_edge__",
                         nodeId = nodeId,
                         classType = classType,
-                        nodeTitle = "最长边",
+                        nodeTitle = tr("最长边", "Longest Edge"),
                         inputKey = "__director_long_edge__",
                         fieldType = MobileFieldType.INT_NUMBER,
                         value = longEdge
@@ -498,7 +499,7 @@ object MobileWorkflowParser {
                         id = "${nodeId}___director_output_mode__",
                         nodeId = nodeId,
                         classType = classType,
-                        nodeTitle = "输出模式",
+                        nodeTitle = tr("输出模式", "Output Mode"),
                         inputKey = "__director_output_mode__",
                         fieldType = MobileFieldType.COMBO,
                         value = selectedMode,
@@ -511,7 +512,7 @@ object MobileWorkflowParser {
                         id = "${nodeId}___director_frame_rate__",
                         nodeId = nodeId,
                         classType = classType,
-                        nodeTitle = "帧率",
+                        nodeTitle = tr("帧率", "FPS"),
                         inputKey = "__director_frame_rate__",
                         fieldType = MobileFieldType.INT_NUMBER,
                         value = fps
@@ -526,7 +527,7 @@ object MobileWorkflowParser {
                         id = "${nodeId}___director_audio_mode__",
                         nodeId = nodeId,
                         classType = classType,
-                        nodeTitle = "声音",
+                        nodeTitle = tr("声音", "Audio"),
                         inputKey = "__director_audio_mode__",
                         fieldType = MobileFieldType.COMBO,
                         value = selectedAudio,
@@ -590,7 +591,7 @@ object MobileWorkflowParser {
                         buildField(
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "$displayTitle · 温度",
+                            nodeTitle = "$displayTitle · ${tr("温度", "Temperature")}",
                             inputKey = "sampling_mode.temperature",
                             rawValue = tempPrim,
                             schemaEntry = schemaEntry
@@ -600,7 +601,7 @@ object MobileWorkflowParser {
                             id = "${nodeId}_sampling_mode.temperature",
                             nodeId = nodeId,
                             classType = classType,
-                            nodeTitle = "$displayTitle · 温度",
+                            nodeTitle = "$displayTitle · ${tr("温度", "Temperature")}",
                             inputKey = "sampling_mode.temperature",
                             fieldType = MobileFieldType.FLOAT_SLIDER,
                             value = tempPrim.doubleOrNull ?: 0.7,
@@ -620,7 +621,7 @@ object MobileWorkflowParser {
                     buildField(
                         nodeId = nodeId,
                         classType = classType,
-                        nodeTitle = "$displayTitle · 最大长度",
+                        nodeTitle = "$displayTitle · ${tr("最大长度", "Max Tokens")}",
                         inputKey = "max_length",
                         rawValue = maxLenPrim,
                         schemaEntry = schemaEntry
@@ -632,34 +633,34 @@ object MobileWorkflowParser {
             // 特殊节点：JoyCaptionBeta1ExtraOptions 翻译反推风格开关并保留全部选项
             if (classType.contains("JoyCaptionBeta1ExtraOptions", ignoreCase = true)) {
                 val styleLabels = linkedMapOf(
-                    "refer_character_name" to "使用指定角色名",
-                    "character_name" to "指定角色名称",
-                    "exclude_people_info" to "排除人物固有信息",
-                    "include_lighting" to "包含光照与氛围光",
-                    "include_camera_angle" to "包含拍摄角度",
-                    "include_watermark" to "包含水印描述",
-                    "include_JPEG_artifacts" to "包含压缩伪影",
-                    "include_exif" to "包含 EXIF 信息",
-                    "exclude_sexual" to "排除性感/色情描述",
-                    "exclude_image_resolution" to "排除图像分辨率",
-                    "include_aesthetic_quality" to "包含美学质量评价",
-                    "include_composition_style" to "包含构图风格",
-                    "exclude_text" to "排除文字/Logo/签名",
-                    "specify_depth_field" to "明确景深描述",
-                    "specify_lighting_sources" to "明确光源种类与位置",
-                    "do_not_use_ambiguous_language" to "禁用模糊表述",
-                    "include_nsfw" to "允许 NSFW 内容",
-                    "only_describe_most_important_elements" to "仅描述核心元素",
-                    "do_not_include_artist_name_or_title" to "排除艺术家/作品名",
-                    "identify_image_orientation" to "识别图像方向",
-                    "use_vulgar_slang_and_profanity" to "允许粗俗/俚语",
-                    "do_not_use_polite_euphemisms" to "禁用委婉语",
-                    "include_character_age" to "明确人物年龄",
-                    "include_camera_shot_type" to "包含景别类型",
-                    "exclude_mood_feeling" to "排除情绪与氛围",
-                    "include_camera_vantage_height" to "包含机位高度",
-                    "mention_watermark" to "明确提及水印",
-                    "avoid_meta_descriptive_phrases" to "禁用元描述废话"
+                    "refer_character_name" to tr("使用指定角色名", "Use Specific Character Name"),
+                    "character_name" to tr("指定角色名称", "Character Name"),
+                    "exclude_people_info" to tr("排除人物固有信息", "Exclude People Info"),
+                    "include_lighting" to tr("包含光照与氛围光", "Include Lighting"),
+                    "include_camera_angle" to tr("包含拍摄角度", "Include Camera Angle"),
+                    "include_watermark" to tr("包含水印描述", "Include Watermark"),
+                    "include_JPEG_artifacts" to tr("包含压缩伪影", "Include JPEG Artifacts"),
+                    "include_exif" to tr("包含 EXIF 信息", "Include EXIF"),
+                    "exclude_sexual" to tr("排除性感/色情描述", "Exclude Sexual"),
+                    "exclude_image_resolution" to tr("排除图像分辨率", "Exclude Image Resolution"),
+                    "include_aesthetic_quality" to tr("包含美学质量评价", "Include Aesthetic Quality"),
+                    "include_composition_style" to tr("包含构图风格", "Include Composition Style"),
+                    "exclude_text" to tr("排除文字/Logo/签名", "Exclude Text/Logo"),
+                    "specify_depth_field" to tr("明确景深描述", "Specify Depth of Field"),
+                    "specify_lighting_sources" to tr("明确光源种类与位置", "Specify Lighting Sources"),
+                    "do_not_use_ambiguous_language" to tr("禁用模糊表述", "No Ambiguous Language"),
+                    "include_nsfw" to tr("允许 NSFW 内容", "Include NSFW"),
+                    "only_describe_most_important_elements" to tr("仅描述核心元素", "Core Elements Only"),
+                    "do_not_include_artist_name_or_title" to tr("排除艺术家/作品名", "Exclude Artist/Title"),
+                    "identify_image_orientation" to tr("识别图像方向", "Identify Orientation"),
+                    "use_vulgar_slang_and_profanity" to tr("允许粗俗/俚语", "Allow Slang & Profanity"),
+                    "do_not_use_polite_euphemisms" to tr("禁用委婉语", "No Polite Euphemisms"),
+                    "include_character_age" to tr("明确人物年龄", "Include Character Age"),
+                    "include_camera_shot_type" to tr("包含景别类型", "Include Shot Type"),
+                    "exclude_mood_feeling" to tr("排除情绪与氛围", "Exclude Mood/Feeling"),
+                    "include_camera_vantage_height" to tr("包含机位高度", "Include Vantage Height"),
+                    "mention_watermark" to tr("明确提及水印", "Mention Watermark"),
+                    "avoid_meta_descriptive_phrases" to tr("禁用元描述废话", "Avoid Meta Phrases")
                 )
                 styleLabels.forEach { (key, label) ->
                     val prim = inputs[key] as? JsonPrimitive ?: return@forEach
@@ -681,10 +682,10 @@ object MobileWorkflowParser {
                 classType.equals("JoyCaptionBeta1", ignoreCase = true)
             ) {
                 val necessaryKeys = listOf(
-                    "caption_type" to "反推类型",
-                    "caption_length" to "反推长度",
-                    "max_new_tokens" to "最大长度",
-                    "temperature" to "温度"
+                    "caption_type" to tr("反推类型", "Caption Type"),
+                    "caption_length" to tr("反推长度", "Caption Length"),
+                    "max_new_tokens" to tr("最大长度", "Max Tokens"),
+                    "temperature" to tr("温度", "Temperature")
                 )
                 necessaryKeys.forEach { (key, label) ->
                     val prim = inputs[key] as? JsonPrimitive ?: return@forEach
@@ -1431,30 +1432,30 @@ object MobileWorkflowParser {
 
     private fun friendlyKeyLabel(inputKey: String): String {
         return when (inputKey.lowercase()) {
-            "aspect_ratio", "ratio" -> "宽高比"
-            "megapixel", "megapixels" -> "百万像素"
-            "divisible_by", "multiple_of", "multiple" -> "倍数"
-            "width" -> "宽度"
-            "height" -> "高度"
-            "steps" -> "步数"
+            "aspect_ratio", "ratio" -> tr("宽高比", "Aspect Ratio")
+            "megapixel", "megapixels" -> tr("百万像素", "Megapixels")
+            "divisible_by", "multiple_of", "multiple" -> tr("倍数", "Multiple")
+            "width" -> tr("宽度", "Width")
+            "height" -> tr("高度", "Height")
+            "steps" -> tr("步数", "Steps")
             "cfg" -> "CFG"
-            "denoise" -> "重绘幅度"
-            "seed", "noise_seed" -> "种子"
-            "sampler_name" -> "采样器"
-            "scheduler" -> "调度器"
-            "batch_size" -> "批次"
-            "frame_rate", "fps" -> "帧率"
-            "length", "frames", "frame_count" -> "帧数"
-            "text", "prompt" -> "文本"
-            "negative" -> "负面"
+            "denoise" -> tr("重绘幅度", "Denoise")
+            "seed", "noise_seed" -> tr("种子", "Seed")
+            "sampler_name" -> tr("采样器", "Sampler")
+            "scheduler" -> tr("调度器", "Scheduler")
+            "batch_size" -> tr("批次", "Batch")
+            "frame_rate", "fps" -> tr("帧率", "FPS")
+            "length", "frames", "frame_count" -> tr("帧数", "Frames")
+            "text", "prompt" -> tr("文本", "Text")
+            "negative" -> tr("负面", "Negative")
             else -> inputKey
         }
     }
 
     private data class BooleanTitleInfo(
         val title: String,
-        val trueLabel: String = "开启",
-        val falseLabel: String = "关闭",
+        val trueLabel: String = tr("开启", "On"),
+        val falseLabel: String = tr("关闭", "Off"),
         val hasCustomLabels: Boolean = false
     )
 
@@ -1476,8 +1477,8 @@ object MobileWorkflowParser {
             return BooleanTitleInfo(optionName)
         }
         val segments = thirdPart.split('/').map { it.trim() }.filter { it.isNotEmpty() }
-        var trueLabel = "开启"
-        var falseLabel = "关闭"
+        var trueLabel = tr("开启", "On")
+        var falseLabel = tr("关闭", "Off")
         var hasCustom = false
         segments.forEach { seg ->
             when {

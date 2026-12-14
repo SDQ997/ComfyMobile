@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.comfyui.mobile.ui.i18n.tr
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,13 +63,13 @@ fun StudioHubScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "工作台",
+                    text = tr("工作台", "Studio"),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
                 Text(
-                    text = "${workflows.size} 个可用创作流",
+                    text = tr("${workflows.size} 个可用创作流", "${workflows.size} workflows available"),
                     fontSize = 12.sp,
                     color = TextHint
                 )
@@ -92,7 +93,7 @@ fun StudioHubScreen(
                     } else {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "刷新",
+                            contentDescription = tr("刷新", "Refresh"),
                             tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -112,7 +113,7 @@ fun StudioHubScreen(
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 CategoryTab(
-                    label = "全部",
+                    label = tr("全部", "All"),
                     selected = selectedCategory == null,
                     onClick = { onSelectCategory(null) }
                 )
@@ -139,9 +140,9 @@ fun StudioHubScreen(
 
         if (!isConnected && workflows.isEmpty()) {
             EmptyHubCard(
-                title = "尚未连接 ComfyUI",
-                subtitle = "请先前往设置页填写你的 ComfyUI 地址（如 http://192.168.1.8:8188）",
-                actionLabel = "去设置连接",
+                title = tr("尚未连接 ComfyUI", "ComfyUI Disconnected"),
+                subtitle = tr("请先前往设置页填写你的 ComfyUI 地址（如 http://192.168.1.8:8188）", "Go to Settings to configure your ComfyUI server URL (e.g. http://192.168.1.8:8188)"),
+                actionLabel = tr("去设置连接", "Open Settings"),
                 onAction = onGoSettings
             )
         } else if (filtered.isEmpty() && isLoading) {
@@ -150,9 +151,9 @@ fun StudioHubScreen(
             }
         } else if (filtered.isEmpty()) {
             EmptyHubCard(
-                title = "暂无 mobile- 工作流",
-                subtitle = "请确认远程 apiWorkFlows 目录中有以 mobile-t2i-xxx.json 命名的 API 格式工作流",
-                actionLabel = "重新拉取",
+                title = tr("暂无 mobile- 工作流", "No mobile- Workflows"),
+                subtitle = tr("请确认远程 apiWorkFlows 目录中有以 mobile-t2i-xxx.json 命名的 API 格式工作流", "Make sure your workflows folder contains API-format files named like mobile-t2i-xxx.json"),
+                actionLabel = tr("重新拉取", "Reload"),
                 onAction = onRefresh
             )
         } else {
@@ -287,7 +288,7 @@ private fun FeaturedWorkflowHeroCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "快速进入创作配置",
+                            text = tr("快速进入创作配置", "Quick start workflow configuration"),
                             fontSize = 12.sp,
                             color = TextSecondary
                         )
@@ -309,7 +310,7 @@ private fun FeaturedWorkflowHeroCard(
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
-                                text = "开始创作",
+                                text = tr("开始创作", "Start"),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = BackgroundDark
@@ -330,7 +331,7 @@ private fun DraftBadge() {
         border = BorderStroke(0.5.dp, SemanticAmber.copy(alpha = 0.45f))
     ) {
         Text(
-            text = "草稿",
+            text = tr("草稿", "Draft"),
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             color = SemanticAmber,

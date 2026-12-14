@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.comfyui.mobile.ui.i18n.AppI18n
+import com.comfyui.mobile.ui.i18n.tr
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -131,7 +133,7 @@ fun WorkflowConfigScreen(
     val lastFilledAudioIdx = audioFields.indexOfLast { it.value.toString().isNotBlank() }
     val hasFirstLastFrame = imageFields.any {
         it.inputKey == "__director_start_image__" || it.inputKey == "__director_end_image__" ||
-            it.nodeTitle.contains("首帧") || it.nodeTitle.contains("尾帧")
+            it.nodeTitle.contains("首帧") || it.nodeTitle.contains("尾帧") || it.nodeTitle.contains("First Frame") || it.nodeTitle.contains("Last Frame")
     }
     val visibleImageFields = when {
         imageFields.isEmpty() -> emptyList()
@@ -195,7 +197,7 @@ fun WorkflowConfigScreen(
                             .clickable(onClick = onBack)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", tint = TextPrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("返回", "Back"), tint = TextPrimary, modifier = Modifier.size(18.dp))
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -228,8 +230,8 @@ fun WorkflowConfigScreen(
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable {
                                     pendingTopAction = Triple(
-                                        "清理服务端显存？",
-                                        "将向 ComfyUI 发送卸载模型与释放显存指令，不会影响当前已填写的参数。",
+                                        AppI18n.tr("清理服务端显存？", "Clear Server VRAM?"),
+                                        AppI18n.tr("将向 ComfyUI 发送卸载模型与释放显存指令，不会影响当前已填写的参数。", "Send unload & free VRAM command to ComfyUI without affecting your inputs."),
                                         onCleanMemory
                                     )
                                 }
@@ -237,7 +239,7 @@ fun WorkflowConfigScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.CleaningServices,
-                                    contentDescription = "清理显存",
+                                    contentDescription = tr("清理显存", "Free VRAM"),
                                     tint = SemanticRose,
                                     modifier = Modifier.size(17.dp)
                                 )
@@ -252,8 +254,8 @@ fun WorkflowConfigScreen(
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable {
                                     pendingTopAction = Triple(
-                                        "重置当前参数？",
-                                        "将把所有已修改的媒体、提示词和参数恢复为工作流默认值。",
+                                        AppI18n.tr("重置当前参数？", "Reset Parameters?"),
+                                        AppI18n.tr("将把所有已修改的媒体、提示词和参数恢复为工作流默认值。", "Reset all modified media, prompts, and parameters to workflow defaults."),
                                         onReset
                                     )
                                 }
@@ -261,7 +263,7 @@ fun WorkflowConfigScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.RestartAlt,
-                                    contentDescription = "重置参数",
+                                    contentDescription = tr("重置参数", "Reset"),
                                     tint = TextSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -279,7 +281,7 @@ fun WorkflowConfigScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.Save,
-                                    contentDescription = "暂存参数",
+                                    contentDescription = tr("暂存参数", "Save Draft"),
                                     tint = AccentCyan,
                                     modifier = Modifier.size(17.dp)
                                 )
@@ -297,7 +299,7 @@ fun WorkflowConfigScreen(
             } else if (fields.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "该工作流中没有找到 mobile- 前缀的输入节点。\n请在 ComfyUI 中将需要手动配置的节点标题命名为 mobile-xxx。",
+                        text = tr("该工作流中没有找到 mobile- 前缀的输入节点。\n请在 ComfyUI 中将需要手动配置的节点标题命名为 mobile-xxx。", "No mobile- prefixed input nodes found in this workflow.\nRename configurable nodes to mobile-xxx in ComfyUI."),
                         color = TextSecondary,
                         fontSize = 14.sp
                     )
@@ -312,8 +314,8 @@ fun WorkflowConfigScreen(
                     if (visibleMediaFields.isNotEmpty()) {
                         item {
                             SectionHeader(
-                                title = "媒体输入",
-                                hint = if (hasFirstLastFrame) "首尾帧可同时选择" else "选完一张自动出现下一张"
+                                title = tr("媒体输入", "Media Inputs"),
+                                hint = if (hasFirstLastFrame) tr("首尾帧可同时选择", "Select first & last frames") else tr("选完一张自动出现下一张", "Next slot appears after selection")
                             )
                         }
                         if (hasFirstLastFrame && visibleMediaFields.size >= 2) {
@@ -391,7 +393,7 @@ fun WorkflowConfigScreen(
                         val applicablePresets = presets.filter {
                             (nsfwMode || !it.isNsfw) && it.matchesWorkflow(workflow.relativePath, workflow.filename)
                         }
-                        item { SectionHeader("提示词", hint = "点击胶囊替换预设") }
+                        item { SectionHeader(tr("提示词", "Prompts"), hint = tr("点击胶囊替换预设", "Tap chip to apply preset")) }
                         promptFields.forEach { field ->
                             item(key = field.id) {
                                 PromptFieldCard(
@@ -423,7 +425,7 @@ fun WorkflowConfigScreen(
 
                     // 3. LoRA 多选器
                     if (loraFields.isNotEmpty()) {
-                        item { SectionHeader("LoRA 模型") }
+                        item { SectionHeader(tr("LoRA 模型", "LoRA Models")) }
                         loraFields.forEach { field ->
                             item(key = field.id) {
                                 LoraListCard(
@@ -439,7 +441,7 @@ fun WorkflowConfigScreen(
 
                     // 4. 参数区（全部直接展开展示）
                     if (paramFields.isNotEmpty()) {
-                        item { SectionHeader("参数配置") }
+                        item { SectionHeader(tr("参数配置", "Parameters")) }
                         val rows = paramFields.chunked(2)
                         rows.forEachIndexed { idx, pair ->
                             item(key = "param_row_$idx") {
@@ -469,13 +471,13 @@ fun WorkflowConfigScreen(
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(
-                                            text = "反推风格",
+                                            text = tr("反推风格", "Caption Styles"),
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = TextPrimary
                                         )
                                         Text(
-                                            text = "已开启 $enabledCount 项 · 共 ${styleOptionFields.size} 项",
+                                            text = tr("已开启 $enabledCount 项 · 共 ${styleOptionFields.size} 项", "$enabledCount enabled · ${styleOptionFields.size} total"),
                                             fontSize = 11.sp,
                                             color = TextSecondary
                                         )
@@ -485,14 +487,14 @@ fun WorkflowConfigScreen(
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Text(
-                                            text = if (styleExpanded) "收起" else "展开",
+                                            text = if (styleExpanded) tr("收起", "Collapse") else tr("展开", "Expand"),
                                             fontSize = 12.sp,
                                             color = PrimaryPurpleLight,
                                             fontWeight = FontWeight.Medium
                                         )
                                         Icon(
                                             imageVector = if (styleExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                            contentDescription = if (styleExpanded) "收起" else "展开",
+                                            contentDescription = if (styleExpanded) tr("收起", "Collapse") else tr("展开", "Expand"),
                                             tint = PrimaryPurpleLight,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -534,7 +536,7 @@ fun WorkflowConfigScreen(
                                         color = TextPrimary
                                     )
                                     Text(
-                                        text = "开启后生成的资产在资产列表默认隐藏",
+                                        text = tr("开启后生成的资产在资产列表默认隐藏", "Generated outputs are hidden by default in Assets"),
                                         fontSize = 11.sp,
                                         color = TextSecondary
                                     )
@@ -584,7 +586,7 @@ fun WorkflowConfigScreen(
                 if (isSubmitting) {
                     CircularProgressIndicator(modifier = Modifier.size(22.dp), color = BackgroundDark, strokeWidth = 2.dp)
                 } else if (uploadingFieldId != null) {
-                    Text("正在上传媒体...", color = BackgroundDark, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("正在上传媒体...", "Uploading media..."), color = BackgroundDark, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 } else {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -596,7 +598,7 @@ fun WorkflowConfigScreen(
                             tint = BackgroundDark,
                             modifier = Modifier.size(18.dp)
                         )
-                        Text("开始生成", color = BackgroundDark, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(tr("开始生成", "Generate"), color = BackgroundDark, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -609,7 +611,7 @@ fun WorkflowConfigScreen(
         AlertDialog(
             onDismissRequest = { skillPickerForFieldId = null },
             containerColor = SurfaceDark,
-            title = { Text("选择当前工作流使用的 Skill", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text(tr("选择当前工作流使用的 Skill", "Select Skill for Workflow"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.heightIn(max = 340.dp)) {
                     item(key = "no_skill") {
@@ -636,8 +638,8 @@ fun WorkflowConfigScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("不使用 Skill（直接优化提示词）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                    Text("仅使用系统提示词对当前内容润色扩写", fontSize = 11.sp, color = TextHint)
+                                    Text(tr("不使用 Skill（直接优化提示词）", "No Skill (Optimize directly)"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                                    Text(tr("仅使用系统提示词对当前内容润色扩写", "Use default system prompt only"), fontSize = 11.sp, color = TextHint)
                                 }
                                 if (isSelected) {
                                     Icon(Icons.Rounded.Check, null, tint = PrimaryPurpleLight, modifier = Modifier.size(18.dp))
@@ -670,7 +672,7 @@ fun WorkflowConfigScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(skill.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                    Text("${skill.content.length} 字", fontSize = 11.sp, color = TextHint)
+                                    Text(tr("${skill.content.length} 字", "${skill.content.length} chars"), fontSize = 11.sp, color = TextHint)
                                 }
                                 if (isSelected) {
                                     Icon(Icons.Rounded.Check, null, tint = PrimaryPurpleLight, modifier = Modifier.size(18.dp))
@@ -683,7 +685,7 @@ fun WorkflowConfigScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { skillPickerForFieldId = null }) {
-                    Text("关闭", color = TextSecondary)
+                    Text(tr("关闭", "Close"), color = TextSecondary)
                 }
             }
         )
@@ -719,10 +721,10 @@ fun WorkflowConfigScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("附带配置参数", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("附带配置参数", "Include Parameters"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     if (selectableFields.isNotEmpty()) {
                         Text(
-                            text = if (checkedIds.size == selectableFields.size) "全不选" else "全选",
+                            text = if (checkedIds.size == selectableFields.size) tr("全不选", "Deselect All") else tr("全选", "Select All"),
                             fontSize = 12.sp,
                             color = PrimaryPurpleLight,
                             modifier = Modifier
@@ -740,15 +742,15 @@ fun WorkflowConfigScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.heightIn(max = 340.dp)) {
                     Text(
                         text = if (skill != null) {
-                            "使用 Skill：${skill.name}（勾选的参数将拼接到提示词中）"
+                            tr("使用 Skill：${skill.name}（勾选的参数将拼接到提示词中）", "Using Skill: ${skill.name} (checked params will be appended)")
                         } else {
-                            "不使用 Skill，直接由系统提示词优化（勾选的参数将拼接到提示词中）"
+                            tr("不使用 Skill，直接由系统提示词优化（勾选的参数将拼接到提示词中）", "No Skill, using system prompt (checked params will be appended)")
                         },
                         fontSize = 11.sp,
                         color = TextHint
                     )
                     if (selectableFields.isEmpty()) {
-                        Text("当前无其他可附带的配置参数，将直接优化提示词。", fontSize = 12.sp, color = TextSecondary)
+                        Text(tr("当前无其他可附带的配置参数，将直接优化提示词。", "No extra parameters to attach; optimizing prompt directly."), fontSize = 12.sp, color = TextSecondary)
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(selectableFields, key = { it.id }) { f ->
@@ -807,7 +809,7 @@ fun WorkflowConfigScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple, contentColor = BackgroundDark)
                 ) {
-                    Text("开始优化", color = BackgroundDark, fontWeight = FontWeight.SemiBold)
+                    Text(tr("开始优化", "Optimize"), color = BackgroundDark, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -815,7 +817,7 @@ fun WorkflowConfigScreen(
                     contextConfirmForFieldId = null
                     contextConfirmSkill = null
                 }) {
-                    Text("取消", color = TextSecondary)
+                    Text(tr("取消", "Cancel"), color = TextSecondary)
                 }
             }
         )
@@ -831,7 +833,7 @@ fun WorkflowConfigScreen(
             containerColor = SurfaceDark,
             title = {
                 Text(
-                    text = "选择${if (isVideo) "视频" else "图片"}来源",
+                    text = tr("选择${if (isVideo) "视频" else "图片"}来源", "Select ${if (isVideo) "Video" else "Image"} Source"),
                     color = TextPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
@@ -865,8 +867,8 @@ fun WorkflowConfigScreen(
                         ) {
                             Icon(Icons.Rounded.PhoneAndroid, null, tint = PrimaryPurpleLight)
                             Column {
-                                Text("从本地选择", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                Text("从手机相册或文件选择并上传", fontSize = 11.sp, color = TextHint)
+                                Text(tr("从本地选择", "From Device"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                                Text(tr("从手机相册或文件选择并上传", "Pick from gallery or files and upload"), fontSize = 11.sp, color = TextHint)
                             }
                         }
                     }
@@ -898,8 +900,8 @@ fun WorkflowConfigScreen(
                         ) {
                             Icon(Icons.Rounded.FolderOpen, null, tint = AccentCyan)
                             Column {
-                                Text("从已有 (input) 选择", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                Text("直接复用服务端 input 目录资产，无需上传", fontSize = 11.sp, color = TextHint)
+                                Text(tr("从已有 (input) 选择", "From Server (input)"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                                Text(tr("直接复用服务端 input 目录资产，无需上传", "Reuse server input assets without uploading"), fontSize = 11.sp, color = TextHint)
                             }
                         }
                     }
@@ -931,8 +933,8 @@ fun WorkflowConfigScreen(
                         ) {
                             Icon(Icons.Rounded.PhotoLibrary, null, tint = AccentCyan)
                             Column {
-                                Text("从已有 (output) 选择", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                Text("选择服务端 output 目录资产并导入使用", fontSize = 11.sp, color = TextHint)
+                                Text(tr("从已有 (output) 选择", "From Server (output)"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                                Text(tr("选择服务端 output 目录资产并导入使用", "Select and import from server output directory"), fontSize = 11.sp, color = TextHint)
                             }
                         }
                     }
@@ -941,7 +943,7 @@ fun WorkflowConfigScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { mediaSourceChoiceField = null }) {
-                    Text("取消", color = TextSecondary)
+                    Text(tr("取消", "Cancel"), color = TextSecondary)
                 }
             }
         )
@@ -958,9 +960,9 @@ fun WorkflowConfigScreen(
             else -> "image"
         }
         val mediaLabel = when {
-            isVideo -> "视频"
-            isAudio -> "音频"
-            else -> "图片"
+            isVideo -> tr("视频", "Video")
+            isAudio -> tr("音频", "Audio")
+            else -> tr("图片", "Image")
         }
         AlertDialog(
             onDismissRequest = { inputAssetPickerField = null },
@@ -968,13 +970,13 @@ fun WorkflowConfigScreen(
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "选择服务端 $mediaLabel",
+                        text = tr("选择服务端 $mediaLabel", "Select Server $mediaLabel"),
                         color = TextPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("input" to "input 目录", "output" to "output 目录").forEach { (dirKey, dirLabel) ->
+                        listOf("input" to tr("input 目录", "input dir"), "output" to tr("output 目录", "output dir")).forEach { (dirKey, dirLabel) ->
                             val selected = serverPickerDir == dirKey
                             Surface(
                                 shape = RoundedCornerShape(999.dp),
@@ -1012,7 +1014,7 @@ fun WorkflowConfigScreen(
                         }
                         inputPickerAssets.isEmpty() -> {
                             Text(
-                                text = "服务端 $serverPickerDir 目录暂无$mediaLabel",
+                                text = tr("服务端 $serverPickerDir 目录暂无$mediaLabel", "No $mediaLabel in server $serverPickerDir"),
                                 color = TextSecondary,
                                 fontSize = 13.sp,
                                 modifier = Modifier.align(Alignment.Center)
@@ -1089,7 +1091,7 @@ fun WorkflowConfigScreen(
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Text(
-                                                text = if (isLoadingInputPicker) "加载中..." else "加载更多",
+                                                text = if (isLoadingInputPicker) tr("加载中...", "Loading...") else tr("加载更多", "Load More"),
                                                 color = PrimaryPurpleLight,
                                                 fontSize = 12.sp
                                             )
@@ -1104,7 +1106,7 @@ fun WorkflowConfigScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { inputAssetPickerField = null }) {
-                    Text("关闭", color = TextSecondary)
+                    Text(tr("关闭", "Close"), color = TextSecondary)
                 }
             }
         )
@@ -1125,12 +1127,12 @@ fun WorkflowConfigScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple, contentColor = BackgroundDark)
                 ) {
-                    Text("确认", color = BackgroundDark, fontWeight = FontWeight.SemiBold)
+                    Text(tr("确认", "Confirm"), color = BackgroundDark, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingTopAction = null }) {
-                    Text("取消", color = TextSecondary)
+                    Text(tr("取消", "Cancel"), color = TextSecondary)
                 }
             }
         )
@@ -1214,7 +1216,7 @@ private fun MediaFieldCard(
                 ) {
                     val pct = ((uploadProgress ?: 0f) * 100).toInt().coerceIn(0, 100)
                     Text(
-                        text = "正在上传 $pct%",
+                        text = tr("正在上传 $pct%", "Uploading $pct%"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = TextPrimary
@@ -1262,11 +1264,15 @@ private fun MediaFieldCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "点击选择${when {
+                        text = tr("点击选择${when {
                             isVideo -> "视频"
                             isAudio -> "音频"
                             else -> "图片"
-                        }}",
+                        }}", "Tap to select ${when {
+                            isVideo -> "video"
+                            isAudio -> "audio"
+                            else -> "image"
+                        }}"),
                         fontSize = 11.sp,
                         color = TextHint
                     )
@@ -1322,7 +1328,7 @@ private fun MediaFieldCard(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "清除",
+                            contentDescription = tr("清除", "Clear"),
                             tint = Color.White,
                             modifier = Modifier.size(14.dp)
                         )
@@ -1368,7 +1374,7 @@ private fun PromptFieldCard(
                 ) {
                     if (canUndo) {
                         Text(
-                            text = "撤销",
+                            text = tr("撤销", "Undo"),
                             fontSize = 12.sp,
                             color = SemanticAmber,
                             modifier = Modifier
@@ -1386,7 +1392,7 @@ private fun PromptFieldCard(
                             .clickable(onClick = onClickSwitchSkill)
                     ) {
                         Text(
-                            text = boundSkill?.name ?: "选Skill",
+                            text = boundSkill?.name ?: tr("选Skill", "Skill"),
                             fontSize = 11.sp,
                             color = TextSecondary,
                             maxLines = 1,
@@ -1413,7 +1419,7 @@ private fun PromptFieldCard(
                                 CircularProgressIndicator(modifier = Modifier.size(11.dp), strokeWidth = 1.5.dp, color = PrimaryPurpleLight)
                             }
                             Text(
-                                text = if (isOptimizing) "优化中" else "✦ AI优化",
+                                text = if (isOptimizing) tr("优化中", "Optimizing") else tr("✦ AI优化", "✦ AI Enhance"),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = PrimaryPurpleLight
@@ -1421,7 +1427,7 @@ private fun PromptFieldCard(
                         }
                     }
                     Text(
-                        text = "清空",
+                        text = tr("清空", "Clear"),
                         fontSize = 12.sp,
                         color = TextSecondary,
                         modifier = Modifier
@@ -1432,7 +1438,7 @@ private fun PromptFieldCard(
                     if (isPromptFocused) {
                         val view = LocalView.current
                         Text(
-                            text = "收起",
+                            text = tr("收起", "Done"),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = PrimaryPurpleLight,
@@ -1477,7 +1483,7 @@ private fun PromptFieldCard(
                 ) {
                     if (promptFieldValue.text.isEmpty()) {
                         Text(
-                            text = "输入${field.nodeTitle}...",
+                            text = tr("输入${field.nodeTitle}...", "Enter ${field.nodeTitle}..."),
                             color = TextHint,
                             fontSize = 12.sp,
                             lineHeight = 17.sp,
@@ -1599,7 +1605,7 @@ private fun CompactParamCard(
                 )
                 if (isStringFocused) {
                     Text(
-                        text = "收起",
+                        text = tr("收起", "Done"),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         color = PrimaryPurpleLight,
@@ -1614,7 +1620,7 @@ private fun CompactParamCard(
                 if (field.fieldType == MobileFieldType.SEED) {
                     Icon(
                         imageVector = Icons.Rounded.Casino,
-                        contentDescription = "随机种子",
+                        contentDescription = tr("随机种子", "Random Seed"),
                         tint = PrimaryPurpleLight,
                         modifier = Modifier
                             .size(16.dp)
@@ -1642,7 +1648,7 @@ private fun CompactParamCard(
                 MobileFieldType.FLOAT_SLIDER -> {
                     val isMegapixelField = field.inputKey == "__director_megapixels__" ||
                         field.inputKey.contains("megapixel", ignoreCase = true) ||
-                        field.nodeTitle.contains("百万像素")
+                        field.nodeTitle.contains("百万像素") || field.nodeTitle.contains("Megapixels", ignoreCase = true)
                     val min = (field.min ?: 0.0).toFloat()
                     val max = (field.max ?: 10.0).toFloat().coerceAtLeast(min + 0.1f)
                     val cur = (field.value as? Number)?.toFloat() ?: min
@@ -1781,7 +1787,7 @@ private fun CompactParamCard(
                 else -> {
                     val isMegapixelField = field.inputKey == "__director_megapixels__" ||
                         field.inputKey.contains("megapixel", ignoreCase = true) ||
-                        field.nodeTitle.contains("百万像素")
+                        field.nodeTitle.contains("百万像素") || field.nodeTitle.contains("Megapixels", ignoreCase = true)
                     var textVal by remember(field.id, field.value) {
                         val initial = if (isMegapixelField && field.value is Number) {
                             String.format(java.util.Locale.US, "%.1f", (field.value as Number).toDouble())
@@ -1864,7 +1870,7 @@ private fun CompactParamCard(
                             ) {
                                 if (stringFieldValue.text.isEmpty()) {
                                     Text(
-                                        text = "输入${field.nodeTitle}...",
+                                        text = tr("输入${field.nodeTitle}...", "Enter ${field.nodeTitle}..."),
                                         color = TextHint,
                                         fontSize = 12.sp,
                                         lineHeight = 17.sp,
@@ -1955,13 +1961,13 @@ private fun LoraListCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.Add, null, tint = PrimaryPurpleLight, modifier = Modifier.size(16.dp))
-                        Text("添加 LoRA", color = PrimaryPurpleLight, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(tr("添加 LoRA", "Add LoRA"), color = PrimaryPurpleLight, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
             if (entries.isEmpty()) {
-                Text("未选择 LoRA（点击右上角添加）", fontSize = 12.sp, color = TextHint)
+                Text(tr("未选择 LoRA（点击右上角添加）", "No LoRA selected (tap Add)"), fontSize = 12.sp, color = TextHint)
             } else {
                 entries.forEachIndexed { idx, item ->
                     Surface(
@@ -1998,14 +2004,14 @@ private fun LoraListCard(
                                     },
                                     modifier = Modifier.size(28.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Delete, "移除", tint = SemanticRose, modifier = Modifier.size(17.dp))
+                                    Icon(Icons.Rounded.Delete, tr("移除", "Remove"), tint = SemanticRose, modifier = Modifier.size(17.dp))
                                 }
                             }
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("强度", fontSize = 11.sp, color = TextSecondary)
+                                Text(tr("强度", "Strength"), fontSize = 11.sp, color = TextSecondary)
                                 Slider(
                                     value = item.strength.toFloat().coerceIn(0f, 1f),
                                     onValueChange = { v ->
@@ -2034,7 +2040,7 @@ private fun LoraListCard(
         AlertDialog(
             onDismissRequest = { showPickerDialog = false },
             containerColor = SurfaceDark,
-            title = { Text("选择 LoRA", color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
+            title = { Text(tr("选择 LoRA", "Select LoRA"), color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.heightIn(max = 390.dp)) {
                     val dialogView = LocalView.current
@@ -2043,7 +2049,7 @@ private fun LoraListCard(
                     OutlinedTextField(
                         value = search,
                         onValueChange = { search = it },
-                        placeholder = { Text("搜索 LoRA 名称...", color = TextHint, fontSize = 12.sp) },
+                        placeholder = { Text(tr("搜索 LoRA 名称...", "Search LoRA..."), color = TextHint, fontSize = 12.sp) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Rounded.Search,
@@ -2060,7 +2066,7 @@ private fun LoraListCard(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
-                                        contentDescription = "清空搜索",
+                                        contentDescription = tr("清空搜索", "Clear Search"),
                                         tint = TextHint,
                                         modifier = Modifier.size(15.dp)
                                     )
@@ -2119,7 +2125,7 @@ private fun LoraListCard(
                                         )
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
-                                            contentDescription = "删除记录",
+                                            contentDescription = tr("删除记录", "Remove History"),
                                             tint = TextHint,
                                             modifier = Modifier
                                                 .size(11.dp)
@@ -2131,7 +2137,7 @@ private fun LoraListCard(
                         }
                     }
                     if (filteredLoras.isEmpty()) {
-                        Text("未找到可用的 LoRA（请先刷新节点库）", color = TextHint, fontSize = 12.sp)
+                        Text(tr("未找到可用的 LoRA（请先刷新节点库）", "No LoRAs found (refresh node info in Settings)"), color = TextHint, fontSize = 12.sp)
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(filteredLoras) { loraName ->
@@ -2165,7 +2171,7 @@ private fun LoraListCard(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showPickerDialog = false }) {
-                    Text("关闭", color = TextSecondary)
+                    Text(tr("关闭", "Close"), color = TextSecondary)
                 }
             }
         )

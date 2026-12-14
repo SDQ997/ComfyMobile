@@ -51,6 +51,10 @@ import com.comfyui.mobile.data.models.MobileWorkflowItem
 import com.comfyui.mobile.data.models.PromptPreset
 import com.comfyui.mobile.data.models.PromptSkill
 import com.comfyui.mobile.data.models.WorkflowCategory
+import com.comfyui.mobile.ui.i18n.AppI18n
+import com.comfyui.mobile.ui.i18n.AppLanguage
+import com.comfyui.mobile.ui.i18n.LocalAppLanguage
+import com.comfyui.mobile.ui.i18n.tr
 import com.comfyui.mobile.ui.theme.*
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -72,6 +76,7 @@ fun StudioSettingsScreen(
     autoCleanup: Boolean,
     nsfwMode: Boolean,
     fullDurationFormat: Boolean,
+    appLanguage: AppLanguage = AppLanguage.ZH,
     accessToken: String = "",
     isConnected: Boolean,
     isNodeConnected: Boolean,
@@ -93,6 +98,7 @@ fun StudioSettingsScreen(
     onToggleAutoCleanup: (Boolean) -> Unit,
     onToggleNsfwMode: (Boolean) -> Unit,
     onToggleFullDurationFormat: (Boolean) -> Unit,
+    onChangeLanguage: (AppLanguage) -> Unit = {},
     onSaveAccessToken: (String) -> Unit = {},
     onRefreshSchema: () -> Unit,
     onAddPreset: (String, String, List<String>, Boolean) -> Unit,
@@ -128,6 +134,7 @@ fun StudioSettingsScreen(
             autoCleanup = autoCleanup,
             nsfwMode = nsfwMode,
             fullDurationFormat = fullDurationFormat,
+            appLanguage = appLanguage,
             presetsCount = if (nsfwMode) presets.size else presets.count { !it.isNsfw },
             aiConfig = aiConfig,
             skillsCount = skills.size,
@@ -141,11 +148,13 @@ fun StudioSettingsScreen(
             autoCleanup = autoCleanup,
             nsfwMode = nsfwMode,
             fullDurationFormat = fullDurationFormat,
+            appLanguage = appLanguage,
             accessToken = accessToken,
             onBack = { subPage = SettingsSubPage.HOME },
             onToggleAutoCleanup = onToggleAutoCleanup,
             onToggleNsfwMode = onToggleNsfwMode,
             onToggleFullDurationFormat = onToggleFullDurationFormat,
+            onChangeLanguage = onChangeLanguage,
             onSaveAccessToken = onSaveAccessToken
         )
         SettingsSubPage.COMFY_CONNECTION -> ComfyConnectionSettingsPage(
@@ -223,6 +232,7 @@ private fun SettingsHomePage(
     autoCleanup: Boolean,
     nsfwMode: Boolean,
     fullDurationFormat: Boolean,
+    appLanguage: AppLanguage,
     presetsCount: Int,
     aiConfig: AiConfig,
     skillsCount: Int,
@@ -238,17 +248,18 @@ private fun SettingsHomePage(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("设置", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(tr("设置", "Settings"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         }
         item {
             val generalStatus = buildList {
-                add(if (autoCleanup) "自动清理已开" else "自动清理已关")
-                add(if (nsfwMode) "NSFW 已开" else "NSFW 已关")
-                add(if (fullDurationFormat) "耗时完整" else "耗时简单")
+                add(appLanguage.displayName)
+                add(if (autoCleanup) tr("自动清理已开", "Auto-cleanup On") else tr("自动清理已关", "Auto-cleanup Off"))
+                add(if (nsfwMode) tr("NSFW 已开", "NSFW On") else tr("NSFW 已关", "NSFW Off"))
+                add(if (fullDurationFormat) tr("耗时完整", "Full Duration") else tr("耗时简单", "Short Duration"))
             }.joinToString(" · ")
             SettingsEntryCard(
                 icon = Icons.Rounded.Tune,
-                title = "通用",
+                title = tr("通用", "General"),
                 subtitle = generalStatus,
                 onClick = { onOpenPage(SettingsSubPage.GENERAL) }
             )
@@ -256,18 +267,18 @@ private fun SettingsHomePage(
         item {
             SettingsEntryCard(
                 icon = Icons.Rounded.Dns,
-                title = "ComfyUI 连接",
-                subtitle = if (isConnected) "已连接 · ${serverUrl.ifBlank { "8188" }}" else "未连接 · 点击配置地址与目录",
+                title = tr("ComfyUI 连接", "ComfyUI Connection"),
+                subtitle = if (isConnected) tr("已连接 · ${serverUrl.ifBlank { "8188" }}", "Connected · ${serverUrl.ifBlank { "8188" }}") else tr("未连接 · 点击配置地址与目录", "Disconnected · Tap to configure"),
                 badgeColor = if (isConnected) SemanticGreen else SemanticRose,
                 onClick = { onOpenPage(SettingsSubPage.COMFY_CONNECTION) }
             )
         }
         item {
-            val nodeSummary = if (nodeUrl.isNotBlank()) "$nodeUrl:$nodePort" else "默认主机:$nodePort"
+            val nodeSummary = if (nodeUrl.isNotBlank()) "$nodeUrl:$nodePort" else tr("默认主机:$nodePort", "Default host:$nodePort")
             SettingsEntryCard(
                 icon = Icons.Rounded.CloudQueue,
-                title = "Node 文件服务",
-                subtitle = if (isNodeConnected) "已连接 · $nodeSummary" else "未连接 · $nodeSummary",
+                title = tr("Node 文件服务", "Node Asset Server"),
+                subtitle = if (isNodeConnected) tr("已连接 · $nodeSummary", "Connected · $nodeSummary") else tr("未连接 · $nodeSummary", "Disconnected · $nodeSummary"),
                 badgeColor = if (isNodeConnected) AccentCyan else SemanticRose,
                 onClick = { onOpenPage(SettingsSubPage.NODE_CONNECTION) }
             )
@@ -275,32 +286,32 @@ private fun SettingsHomePage(
         item {
             SettingsEntryCard(
                 icon = Icons.Rounded.AutoAwesome,
-                title = "AI 润色与 Skill 管理",
-                subtitle = if (aiConfig.apiKey.isNotBlank()) "${aiConfig.model} · $skillsCount 个 Skill" else "未配置 API · $skillsCount 个 Skill",
+                title = tr("AI 润色与 Skill 管理", "AI Enhance & Skills"),
+                subtitle = if (aiConfig.apiKey.isNotBlank()) tr("${aiConfig.model} · $skillsCount 个 Skill", "${aiConfig.model} · $skillsCount skills") else tr("未配置 API · $skillsCount 个 Skill", "API not set · $skillsCount skills"),
                 onClick = { onOpenPage(SettingsSubPage.AI_SKILLS) }
             )
         }
         item {
             SettingsEntryCard(
                 icon = Icons.Rounded.Bookmarks,
-                title = "提示词模板",
-                subtitle = "已配置 $presetsCount 个常用词标签",
+                title = tr("提示词模板", "Prompt Presets"),
+                subtitle = tr("已配置 $presetsCount 个常用词标签", "$presetsCount prompt presets configured"),
                 onClick = { onOpenPage(SettingsSubPage.PRESETS) }
             )
         }
         item {
             SettingsEntryCard(
                 icon = Icons.Rounded.Storage,
-                title = "缓存管理",
-                subtitle = "当前占用 ${formatBytesLabel(cacheStats.totalBytes)} · 图片/视频缓存与上限",
+                title = tr("缓存管理", "Cache Management"),
+                subtitle = tr("当前占用 ${formatBytesLabel(cacheStats.totalBytes)} · 图片/视频缓存与上限", "Using ${formatBytesLabel(cacheStats.totalBytes)} · Cache & limits"),
                 onClick = { onOpenPage(SettingsSubPage.CACHE) }
             )
         }
         item {
             SettingsEntryCard(
                 icon = Icons.Rounded.Favorite,
-                title = "捐款支持",
-                subtitle = "如果这个项目对你有帮助，欢迎请作者喝杯咖啡",
+                title = tr("捐款支持", "Donate"),
+                subtitle = tr("如果这个项目对你有帮助，欢迎请作者喝杯咖啡", "Buy the author a coffee if you find this helpful"),
                 onClick = { onOpenPage(SettingsSubPage.DONATE) }
             )
         }
@@ -370,7 +381,7 @@ private fun SubPageTopBar(title: String, onBack: () -> Unit) {
                 .clickable(onClick = onBack)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", tint = TextPrimary, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("返回", "Back"), tint = TextPrimary, modifier = Modifier.size(18.dp))
             }
         }
         Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
@@ -426,11 +437,13 @@ private fun GeneralSettingsPage(
     autoCleanup: Boolean,
     nsfwMode: Boolean,
     fullDurationFormat: Boolean,
+    appLanguage: AppLanguage,
     accessToken: String,
     onBack: () -> Unit,
     onToggleAutoCleanup: (Boolean) -> Unit,
     onToggleNsfwMode: (Boolean) -> Unit,
     onToggleFullDurationFormat: (Boolean) -> Unit,
+    onChangeLanguage: (AppLanguage) -> Unit,
     onSaveAccessToken: (String) -> Unit
 ) {
     var tokenInput by remember(accessToken) { mutableStateOf(accessToken) }
@@ -443,7 +456,56 @@ private fun GeneralSettingsPage(
         contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { SubPageTopBar("通用", onBack) }
+        item { SubPageTopBar(tr("通用", "General"), onBack) }
+        item {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = SurfaceDark,
+                border = BorderStroke(1.dp, BorderSubtle),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = tr("语言 / Language", "Language"),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        AppLanguage.entries.forEach { lang ->
+                            val selected = appLanguage == lang
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (selected) PrimaryPurple else BackgroundAlt,
+                                border = BorderStroke(1.dp, if (selected) PrimaryPurple else BorderSubtle),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { onChangeLanguage(lang) }
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = lang.displayName,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (selected) BackgroundDark else TextSecondary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         item {
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -457,7 +519,7 @@ private fun GeneralSettingsPage(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "自动清理占用",
+                        text = tr("自动清理占用", "Auto-cleanup VRAM"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
@@ -484,7 +546,7 @@ private fun GeneralSettingsPage(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "NSFW 模式",
+                        text = tr("NSFW 模式", "NSFW Mode"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
@@ -510,7 +572,7 @@ private fun GeneralSettingsPage(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "耗时格式",
+                        text = tr("耗时格式", "Duration Format"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -534,7 +596,7 @@ private fun GeneralSettingsPage(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "简单（秒）",
+                                    text = tr("简单（秒）", "Short (sec)"),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (simpleSelected) BackgroundDark else TextSecondary
@@ -555,7 +617,7 @@ private fun GeneralSettingsPage(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "完整（时分秒）",
+                                    text = tr("完整（时分秒）", "Full (h/m/s)"),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (!simpleSelected) BackgroundDark else TextSecondary
@@ -578,28 +640,28 @@ private fun GeneralSettingsPage(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "访问密钥 / BasicAuth",
+                        text = tr("访问密钥 / BasicAuth", "Access Token / BasicAuth"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
                     Text(
-                        text = "支持纯密钥（Bearer / X-Access-Token）或 Lucky 基本认证格式（用户名:密码 或 用户名;密码），留空则不启用",
+                        text = tr("支持纯密钥（Bearer / X-Access-Token）或基本认证格式（用户名:密码 或 用户名;密码），留空则不启用", "Supports Bearer / X-Access-Token or BasicAuth (user:password or user;password). Leave blank to disable."),
                         fontSize = 11.sp,
                         color = TextHint
                     )
                     OutlinedTextField(
                         value = tokenInput,
                         onValueChange = { tokenInput = it },
-                        label = { Text("Token 或 用户名;密码", fontSize = 12.sp) },
-                        placeholder = { Text("例如 user;password 或纯密钥", fontSize = 13.sp) },
+                        label = { Text(tr("Token 或 用户名;密码", "Token or user:password"), fontSize = 12.sp) },
+                        placeholder = { Text(tr("例如 user;password 或纯密钥", "e.g. user:password or token"), fontSize = 13.sp) },
                         singleLine = true,
                         visualTransformation = if (showToken) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { showToken = !showToken }) {
                                 Icon(
                                     imageVector = if (showToken) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = if (showToken) "隐藏" else "显示",
+                                    contentDescription = if (showToken) tr("隐藏", "Hide") else tr("显示", "Show"),
                                     tint = TextSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -615,7 +677,7 @@ private fun GeneralSettingsPage(
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple, contentColor = BackgroundDark),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("保存密钥", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(tr("保存密钥", "Save Token"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -652,7 +714,7 @@ private fun ComfyConnectionSettingsPage(
         contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { SubPageTopBar("ComfyUI 连接", onBack) }
+        item { SubPageTopBar(tr("ComfyUI 连接", "ComfyUI Connection"), onBack) }
         item {
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -666,13 +728,13 @@ private fun ComfyConnectionSettingsPage(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("ComfyUI 服务", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text(tr("ComfyUI 服务", "ComfyUI Server"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         Surface(
                             shape = RoundedCornerShape(999.dp),
                             color = if (isConnected) SemanticGreenBg else SemanticRoseBg
                         ) {
                             Text(
-                                text = if (isConnected) "已连接" else "未连接",
+                                text = if (isConnected) tr("已连接", "Connected") else tr("未连接", "Disconnected"),
                                 color = if (isConnected) SemanticGreen else SemanticRose,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -684,7 +746,7 @@ private fun ComfyConnectionSettingsPage(
                     OutlinedTextField(
                         value = comfyHostInput,
                         onValueChange = { comfyHostInput = it },
-                        label = { Text("请求地址", fontSize = 12.sp) },
+                        label = { Text(tr("请求地址", "Server URL"), fontSize = 12.sp) },
                         placeholder = { Text("http://192.168.1.8", fontSize = 13.sp) },
                         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
                         singleLine = true,
@@ -697,7 +759,7 @@ private fun ComfyConnectionSettingsPage(
                         OutlinedTextField(
                             value = comfyPortInput,
                             onValueChange = { v -> comfyPortInput = v.filter { it.isDigit() }.take(5) },
-                            label = { Text("端口", fontSize = 12.sp) },
+                            label = { Text(tr("端口", "Port"), fontSize = 12.sp) },
                             placeholder = { Text("8188", fontSize = 13.sp) },
                             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
                             singleLine = true,
@@ -709,7 +771,7 @@ private fun ComfyConnectionSettingsPage(
                         OutlinedTextField(
                             value = dirInput,
                             onValueChange = { dirInput = it },
-                            label = { Text("工作流目录", fontSize = 12.sp) },
+                            label = { Text(tr("工作流目录", "Workflows Dir"), fontSize = 12.sp) },
                             placeholder = { Text("apiWorkFlows", fontSize = 13.sp) },
                             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
                             singleLine = true,
@@ -744,7 +806,7 @@ private fun ComfyConnectionSettingsPage(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("保存", color = BackgroundDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(tr("保存", "Save"), color = BackgroundDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                         OutlinedButton(
                             onClick = {
@@ -755,14 +817,14 @@ private fun ComfyConnectionSettingsPage(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("测试", color = TextPrimary, fontSize = 13.sp)
+                            Text(tr("测试", "Test"), color = TextPrimary, fontSize = 13.sp)
                         }
                         OutlinedButton(
                             onClick = onRefreshSchema,
                             border = BorderStroke(1.dp, BorderDefault),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("刷新节点", color = TextPrimary, fontSize = 13.sp)
+                            Text(tr("刷新节点", "Refresh Nodes"), color = TextPrimary, fontSize = 13.sp)
                         }
                     }
                 }
@@ -804,7 +866,7 @@ private fun NodeConnectionSettingsPage(
         contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { SubPageTopBar("Node 文件服务", onBack) }
+        item { SubPageTopBar(tr("Node 文件服务", "Node Asset Server"), onBack) }
         item {
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -818,13 +880,13 @@ private fun NodeConnectionSettingsPage(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Node 资产服务", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text(tr("Node 资产服务", "Node Asset Server"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         Surface(
                             shape = RoundedCornerShape(999.dp),
                             color = if (isNodeConnected) AccentCyanBg else SemanticRoseBg
                         ) {
                             Text(
-                                text = if (isNodeConnected) "已连接" else "未连接",
+                                text = if (isNodeConnected) tr("已连接", "Connected") else tr("未连接", "Disconnected"),
                                 color = if (isNodeConnected) AccentCyan else SemanticRose,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -836,8 +898,8 @@ private fun NodeConnectionSettingsPage(
                     OutlinedTextField(
                         value = nodeHostInput,
                         onValueChange = { nodeHostInput = it },
-                        label = { Text("请求地址", fontSize = 12.sp) },
-                        placeholder = { Text("如 http://公网IP（留空同 ComfyUI）", fontSize = 13.sp) },
+                        label = { Text(tr("请求地址", "Server URL"), fontSize = 12.sp) },
+                        placeholder = { Text(tr("如 http://公网IP（留空同 ComfyUI）", "e.g. http://host (blank = same as ComfyUI)"), fontSize = 13.sp) },
                         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
                         singleLine = true,
                         colors = darkFieldColors(),
@@ -849,7 +911,7 @@ private fun NodeConnectionSettingsPage(
                         OutlinedTextField(
                             value = nodePortInput,
                             onValueChange = { v -> nodePortInput = v.filter { it.isDigit() }.take(5) },
-                            label = { Text("端口", fontSize = 12.sp) },
+                            label = { Text(tr("端口", "Port"), fontSize = 12.sp) },
                             placeholder = { Text("18189", fontSize = 13.sp) },
                             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
                             singleLine = true,
@@ -861,7 +923,7 @@ private fun NodeConnectionSettingsPage(
                         OutlinedTextField(
                             value = dirInput,
                             onValueChange = { dirInput = it },
-                            label = { Text("工作流目录", fontSize = 12.sp) },
+                            label = { Text(tr("工作流目录", "Workflows Dir"), fontSize = 12.sp) },
                             placeholder = { Text("apiWorkFlows", fontSize = 13.sp) },
                             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
                             singleLine = true,
@@ -896,7 +958,7 @@ private fun NodeConnectionSettingsPage(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("保存", color = BackgroundDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(tr("保存", "Save"), color = BackgroundDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                         OutlinedButton(
                             onClick = {
@@ -907,7 +969,7 @@ private fun NodeConnectionSettingsPage(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("测试", color = TextPrimary, fontSize = 13.sp)
+                            Text(tr("测试", "Test"), color = TextPrimary, fontSize = 13.sp)
                         }
                     }
                 }
@@ -974,13 +1036,14 @@ private fun PresetsSettingsPage(
         contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { SubPageTopBar("预留提示词模板", onBack) }
+        item { SubPageTopBar(tr("预留提示词模板", "Prompt Presets"), onBack) }
 
         item(key = "preset_type_filter") {
-            val filterOptions = remember(availableCategories) {
+            val lang = LocalAppLanguage.current
+            val filterOptions = remember(availableCategories, lang) {
                 buildList {
-                    add("all" to "全部")
-                    add("general" to "通用")
+                    add("all" to AppI18n.tr("全部", "All"))
+                    add("general" to AppI18n.tr("通用", "General"))
                     availableCategories.forEach { cat -> add(cat.code to cat.label) }
                 }
             }
@@ -1016,7 +1079,7 @@ private fun PresetsSettingsPage(
         if (showGeneralGroup) {
             item(key = "preset_group_general") {
                 PresetWorkflowGroupCard(
-                    title = "通用（全部工作流）",
+                    title = tr("通用（全部工作流）", "General (All Workflows)"),
                     subtitle = null,
                     presets = generalPresets,
                     isExpanded = "__general__" in expandedGroupKeys,
@@ -1056,7 +1119,7 @@ private fun PresetsSettingsPage(
         if (selectedTypeFilter == "all" && orphanPresets.isNotEmpty()) {
             item(key = "preset_group_other") {
                 PresetWorkflowGroupCard(
-                    title = "其他（未匹配工作流）",
+                    title = tr("其他（未匹配工作流）", "Other (Unmatched Workflows)"),
                     subtitle = null,
                     presets = orphanPresets,
                     isExpanded = "__other__" in expandedGroupKeys,
@@ -1076,7 +1139,7 @@ private fun PresetsSettingsPage(
 
     if (addPresetInitialWorkflowPaths != null) {
         PromptPresetEditDialog(
-            title = "新增预留提示词",
+            title = tr("新增预留提示词", "New Prompt Preset"),
             initialName = "",
             initialContent = "",
             initialWorkflowPaths = addPresetInitialWorkflowPaths!!,
@@ -1093,7 +1156,7 @@ private fun PresetsSettingsPage(
     if (editingPreset != null) {
         val target = editingPreset!!
         PromptPresetEditDialog(
-            title = "查看 / 编辑预留提示词",
+            title = tr("查看 / 编辑预留提示词", "View / Edit Preset"),
             initialName = target.name,
             initialContent = target.content,
             initialWorkflowPaths = target.effectiveWorkflowPaths,
@@ -1139,7 +1202,7 @@ private fun PresetWorkflowGroupCard(
             ) {
                 Icon(
                     imageVector = if (isExpanded) Icons.Rounded.ExpandMore else Icons.Rounded.ChevronRight,
-                    contentDescription = if (isExpanded) "收起" else "展开",
+                    contentDescription = if (isExpanded) tr("收起", "Collapse") else tr("展开", "Expand"),
                     tint = if (isExpanded) PrimaryPurpleLight else TextSecondary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -1192,7 +1255,7 @@ private fun PresetWorkflowGroupCard(
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Icon(Icons.Rounded.Add, null, tint = PrimaryPurpleLight, modifier = Modifier.size(14.dp))
-                        Text("新增", color = PrimaryPurpleLight, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(tr("新增", "Add"), color = PrimaryPurpleLight, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1207,7 +1270,7 @@ private fun PresetWorkflowGroupCard(
                 ) {
                     if (presets.isEmpty()) {
                         Text(
-                            text = "暂无模板，点击右上角「新增」添加",
+                            text = tr("暂无模板，点击右上角「新增」添加", "No presets yet. Tap Add above."),
                             fontSize = 12.sp,
                             color = TextHint
                         )
@@ -1288,15 +1351,16 @@ private fun PromptPresetEditDialog(
         imm?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
-    val selectedWorkflowLabel = remember(selectedWorkflowPaths, workflows) {
+    val lang = LocalAppLanguage.current
+    val selectedWorkflowLabel = remember(selectedWorkflowPaths, workflows, lang) {
         if (selectedWorkflowPaths.isEmpty()) {
-            "通用（全部工作流）"
+            AppI18n.tr("通用（全部工作流）", "General (All Workflows)")
         } else {
             val names = selectedWorkflowPaths.map { path ->
                 workflows.find { it.relativePath == path || it.filename == path }?.displayName
                     ?: path.substringAfterLast('/')
             }
-            if (names.size == 1) names.first() else "已选 ${names.size} 个（${names.first()} 等）"
+            if (names.size == 1) names.first() else AppI18n.tr("已选 ${names.size} 个（${names.first()} 等）", "${names.size} selected (${names.first()}, ...)")
         }
     }
 
@@ -1312,7 +1376,7 @@ private fun PromptPresetEditDialog(
                 Text(title, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 if (isContentFocused) {
                     Text(
-                        text = "收起键盘",
+                        text = tr("收起键盘", "Hide Keyboard"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = PrimaryPurpleLight,
@@ -1344,8 +1408,8 @@ private fun PromptPresetEditDialog(
                             showValidationError = false
                         }
                     },
-                    label = { Text("模板名称 *", fontSize = 12.sp) },
-                    placeholder = { Text("例如：电影光影", color = TextHint, fontSize = 13.sp) },
+                    label = { Text(tr("模板名称 *", "Preset Name *"), fontSize = 12.sp) },
+                    placeholder = { Text(tr("例如：电影光影", "e.g. Cinematic Lighting"), color = TextHint, fontSize = 13.sp) },
                     isError = showValidationError && name.isBlank(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -1366,8 +1430,8 @@ private fun PromptPresetEditDialog(
                             showValidationError = false
                         }
                     },
-                    label = { Text("提示词内容 *", fontSize = 12.sp) },
-                    placeholder = { Text("输入预留提示词内容...", color = TextHint, fontSize = 13.sp) },
+                    label = { Text(tr("提示词内容 *", "Prompt Content *"), fontSize = 12.sp) },
+                    placeholder = { Text(tr("输入预留提示词内容...", "Enter prompt preset content..."), color = TextHint, fontSize = 13.sp) },
                     isError = showValidationError && content.isBlank(),
                     minLines = 3,
                     maxLines = 6,
@@ -1396,7 +1460,7 @@ private fun PromptPresetEditDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("适用工作流", fontSize = 11.sp, color = TextHint)
+                                Text(tr("适用工作流", "Target Workflows"), fontSize = 11.sp, color = TextHint)
                                 Text(
                                     text = selectedWorkflowLabel,
                                     fontSize = 13.sp,
@@ -1407,7 +1471,7 @@ private fun PromptPresetEditDialog(
                             }
                             Icon(
                                 imageVector = Icons.Rounded.ArrowDropDown,
-                                contentDescription = "选择工作流",
+                                contentDescription = tr("选择工作流", "Select Workflows"),
                                 tint = TextSecondary
                             )
                         }
@@ -1431,7 +1495,7 @@ private fun PromptPresetEditDialog(
                                         tint = if (selectedWorkflowPaths.isEmpty()) PrimaryPurple else TextHint,
                                         modifier = Modifier.size(18.dp)
                                     )
-                                    Text("通用（全部工作流）", fontSize = 13.sp, color = TextPrimary)
+                                    Text(tr("通用（全部工作流）", "General (All Workflows)"), fontSize = 13.sp, color = TextPrimary)
                                 }
                             },
                             onClick = {
@@ -1476,7 +1540,7 @@ private fun PromptPresetEditDialog(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "完成选择",
+                                        text = tr("完成选择", "Done"),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = PrimaryPurple
@@ -1502,8 +1566,8 @@ private fun PromptPresetEditDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("NSFW 模板", fontSize = 13.sp, color = TextPrimary, fontWeight = FontWeight.Medium)
-                            Text("仅在开启 NSFW 模式时显示", fontSize = 11.sp, color = TextHint)
+                            Text(tr("NSFW 模板", "NSFW Preset"), fontSize = 13.sp, color = TextPrimary, fontWeight = FontWeight.Medium)
+                            Text(tr("仅在开启 NSFW 模式时显示", "Only visible when NSFW Mode is enabled"), fontSize = 11.sp, color = TextHint)
                         }
                         Checkbox(
                             checked = isNsfw,
@@ -1518,7 +1582,7 @@ private fun PromptPresetEditDialog(
                 }
                 if (showValidationError && (name.isBlank() || content.isBlank())) {
                     Text(
-                        text = "请填写模板名称和提示词内容",
+                        text = tr("请填写模板名称和提示词内容", "Please enter preset name and prompt content"),
                         color = SemanticRose,
                         fontSize = 12.sp
                     )
@@ -1542,7 +1606,7 @@ private fun PromptPresetEditDialog(
                 if (onDelete != null) {
                     TextButton(onClick = onDelete) { Text("删除", color = SemanticRose) }
                 }
-                TextButton(onClick = onDismiss) { Text("取消", color = TextSecondary) }
+                TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel"), color = TextSecondary) }
             }
         }
     )
@@ -1579,9 +1643,9 @@ private fun AiSkillSettingsPage(
                             content = bundle.mergedContent,
                             fileNames = bundle.fileNames
                         )
-                        onShowToast("已读取 ${bundle.fileNames.size} 个文件")
+                        onShowToast(AppI18n.tr("已读取 ${bundle.fileNames.size} 个文件", "Loaded ${bundle.fileNames.size} files"))
                     },
-                    onFailure = { e -> onShowToast("导入失败: ${e.message}") }
+                    onFailure = { e -> onShowToast(AppI18n.tr("导入失败: ${e.message}", "Import failed: ${e.message}")) }
                 )
             }
         }
@@ -1595,7 +1659,7 @@ private fun AiSkillSettingsPage(
         contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { SubPageTopBar("AI 润色与 Skill 管理", onBack) }
+        item { SubPageTopBar(tr("AI 润色与 Skill 管理", "AI Enhance & Skills"), onBack) }
 
         item {
             Row(
@@ -1603,7 +1667,7 @@ private fun AiSkillSettingsPage(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("AI 模型配置 (${aiConfigs.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(tr("AI 模型配置 (${aiConfigs.size})", "AI Providers (${aiConfigs.size})"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = PrimaryPurpleBg,
@@ -1626,7 +1690,7 @@ private fun AiSkillSettingsPage(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.Add, null, tint = PrimaryPurpleLight, modifier = Modifier.size(16.dp))
-                        Text("新增 AI", color = PrimaryPurpleLight, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(tr("新增 AI", "Add AI"), color = PrimaryPurpleLight, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1663,7 +1727,7 @@ private fun AiSkillSettingsPage(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = name.ifBlank { model.ifBlank { "未命名 AI" } },
+                                text = name.ifBlank { model.ifBlank { tr("未命名 AI", "Unnamed AI") } },
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary,
@@ -1671,7 +1735,7 @@ private fun AiSkillSettingsPage(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "${model.ifBlank { "未设置模型" }} · ${if (apiKey.isNotBlank()) "已配 Key" else "未配 Key"}",
+                                text = "${model.ifBlank { tr("未设置模型", "No model") }} · ${if (apiKey.isNotBlank()) tr("已配 Key", "Key set") else tr("未配 Key", "No key")}",
                                 fontSize = 11.sp,
                                 color = TextSecondary,
                                 maxLines = 1,
@@ -1687,7 +1751,7 @@ private fun AiSkillSettingsPage(
                                 .clickable(enabled = !isDefault) { onSetActiveAiConfig(cfg.id) }
                         ) {
                             Text(
-                                text = if (isDefault) "默认" else "设为默认",
+                                text = if (isDefault) tr("默认", "Default") else tr("设为默认", "Set Default"),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (isDefault) BackgroundDark else TextSecondary,
@@ -1696,7 +1760,7 @@ private fun AiSkillSettingsPage(
                         }
                         Icon(
                             imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            contentDescription = if (isExpanded) "收起" else "展开",
+                            contentDescription = if (isExpanded) tr("收起", "Collapse") else tr("展开", "Expand"),
                             tint = TextSecondary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -1707,8 +1771,8 @@ private fun AiSkillSettingsPage(
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("配置名称", fontSize = 12.sp) },
-                            placeholder = { Text("例如：DeepSeek / OpenAI", fontSize = 13.sp) },
+                            label = { Text(tr("配置名称", "Profile Name"), fontSize = 12.sp) },
+                            placeholder = { Text(tr("例如：DeepSeek / OpenAI", "e.g. DeepSeek / OpenAI"), fontSize = 13.sp) },
                             singleLine = true,
                             colors = darkFieldColors(),
                             shape = RoundedCornerShape(12.dp),
@@ -1746,7 +1810,7 @@ private fun AiSkillSettingsPage(
                         OutlinedTextField(
                             value = model,
                             onValueChange = { model = it },
-                            label = { Text("模型名称", fontSize = 12.sp) },
+                            label = { Text(tr("模型名称", "Model Name"), fontSize = 12.sp) },
                             placeholder = { Text("gpt-4o-mini / deepseek-chat") },
                             singleLine = true,
                             colors = darkFieldColors(),
@@ -1756,7 +1820,7 @@ private fun AiSkillSettingsPage(
                         OutlinedTextField(
                             value = systemPrompt,
                             onValueChange = { systemPrompt = it },
-                            label = { Text("通用 System Prompt（已内置默认值）", fontSize = 12.sp) },
+                            label = { Text(tr("通用 System Prompt（已内置默认值）", "System Prompt (default built-in)"), fontSize = 12.sp) },
                             minLines = 3,
                             maxLines = 5,
                             colors = darkFieldColors(),
@@ -1772,7 +1836,7 @@ private fun AiSkillSettingsPage(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("保存", color = BackgroundDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(tr("保存", "Save"), color = BackgroundDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                             OutlinedButton(
                                 onClick = {
@@ -1782,7 +1846,7 @@ private fun AiSkillSettingsPage(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("测试", color = TextPrimary, fontSize = 13.sp)
+                                Text(tr("测试", "Test"), color = TextPrimary, fontSize = 13.sp)
                             }
                             if (aiConfigs.size > 1) {
                                 OutlinedButton(
@@ -1790,7 +1854,7 @@ private fun AiSkillSettingsPage(
                                     border = BorderStroke(1.dp, SemanticRose.copy(alpha = 0.5f)),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("删除", color = SemanticRose, fontSize = 13.sp)
+                                    Text(tr("删除", "Delete"), color = SemanticRose, fontSize = 13.sp)
                                 }
                             }
                         }
@@ -1813,7 +1877,7 @@ private fun AiSkillSettingsPage(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Skill 列表 (${skills.size})", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text(tr("Skill 列表 (${skills.size})", "Skills (${skills.size})"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = PrimaryPurpleBg,
@@ -1824,7 +1888,7 @@ private fun AiSkillSettingsPage(
                                 }
                         ) {
                             Text(
-                                text = "导入文件/ZIP",
+                                text = tr("导入文件/ZIP", "Import File/ZIP"),
                                 color = PrimaryPurpleLight,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -1834,7 +1898,7 @@ private fun AiSkillSettingsPage(
                     }
 
                     if (skills.isEmpty()) {
-                        Text("支持多选 .md/.txt 等辅助文件或整个 .zip 包一次导入", fontSize = 12.sp, color = TextHint)
+                        Text(tr("支持多选 .md/.txt 等辅助文件或整个 .zip 包一次导入", "Supports multi-select .md/.txt files or .zip archive import"), fontSize = 12.sp, color = TextHint)
                     } else {
                         skills.forEach { skill ->
                             Surface(
@@ -1853,9 +1917,9 @@ private fun AiSkillSettingsPage(
                                 ) {
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(skill.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                        val fileInfo = if (skill.fileNames.isNotEmpty()) "${skill.fileNames.size} 个文件 · " else ""
+                                        val fileInfo = if (skill.fileNames.isNotEmpty()) tr("${skill.fileNames.size} 个文件 · ", "${skill.fileNames.size} files · ") else ""
                                         Text(
-                                            text = "$fileInfo${skill.content.length} 字",
+                                            text = "$fileInfo${tr("${skill.content.length} 字", "${skill.content.length} chars")}",
                                             fontSize = 11.sp,
                                             color = TextHint
                                         )
@@ -1879,20 +1943,20 @@ private fun AiSkillSettingsPage(
         AlertDialog(
             onDismissRequest = { editingSkill = null },
             containerColor = SurfaceDark,
-            title = { Text("编辑 Skill", color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
+            title = { Text(tr("编辑 Skill", "Edit Skill"), color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("Skill 名称（如：H3 文生图）") },
+                        label = { Text(tr("Skill 名称（如：H3 文生图）", "Skill Name (e.g. H3 T2I)")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = content,
                         onValueChange = { content = it },
-                        label = { Text("Skill 规范内容（已合并辅助文件）") },
+                        label = { Text(tr("Skill 规范内容（已合并辅助文件）", "Skill Content (merged)")) },
                         minLines = 6,
                         maxLines = 10,
                         modifier = Modifier.fillMaxWidth()
@@ -1908,7 +1972,7 @@ private fun AiSkillSettingsPage(
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple, contentColor = BackgroundDark)
                 ) { Text("保存", color = BackgroundDark, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { editingSkill = null }) { Text("取消", color = TextSecondary) } }
+            dismissButton = { TextButton(onClick = { editingSkill = null }) { Text(tr("取消", "Cancel"), color = TextSecondary) } }
         )
     }
 }
@@ -1925,7 +1989,7 @@ private fun DonateSettingsPage(
         contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { SubPageTopBar("捐款支持", onBack) }
+        item { SubPageTopBar(tr("捐款支持", "Donate"), onBack) }
         item {
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -1938,13 +2002,13 @@ private fun DonateSettingsPage(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Text(
-                        text = "感谢支持开源项目",
+                        text = tr("感谢支持开源项目", "Support This Open-Source Project"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
                     Text(
-                        text = "ComfyMobile 完全免费开源。如果你觉得它在手机上用 ComfyUI 很顺手，欢迎随缘打赏支持作者继续维护和更新。",
+                        text = tr("ComfyMobile 完全免费开源。如果你觉得它在手机上用 ComfyUI 很顺手，欢迎随缘打赏支持作者继续维护和更新。", "ComfyMobile is free and open-source. If you find it helpful, consider buying the author a coffee!"),
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
                         color = TextSecondary
@@ -1965,14 +2029,14 @@ private fun DonateSettingsPage(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    text = "支付宝",
+                                    text = tr("支付宝", "Alipay"),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = AccentCyan
                                 )
                                 Image(
                                     painter = painterResource(id = R.drawable.donate_alipay),
-                                    contentDescription = "支付宝收款码",
+                                    contentDescription = tr("支付宝收款码", "Alipay QR"),
                                     contentScale = ContentScale.FillWidth,
                                     modifier = Modifier
                                         .fillMaxWidth(0.75f)
@@ -1992,14 +2056,14 @@ private fun DonateSettingsPage(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    text = "微信支付",
+                                    text = tr("微信支付", "WeChat Pay"),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = SemanticGreen
                                 )
                                 Image(
                                     painter = painterResource(id = R.drawable.donate_wechat),
-                                    contentDescription = "微信收款码",
+                                    contentDescription = tr("微信收款码", "WeChat Pay QR"),
                                     contentScale = ContentScale.FillWidth,
                                     modifier = Modifier
                                         .fillMaxWidth(0.75f)
@@ -2061,7 +2125,7 @@ private fun HistoryChipRow(
                     )
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "删除历史",
+                        contentDescription = tr("删除历史", "Remove History"),
                         tint = TextHint,
                         modifier = Modifier
                             .size(13.dp)
@@ -2097,7 +2161,7 @@ private fun CacheSettingsPage(
         contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { SubPageTopBar("缓存管理", onBack) }
+        item { SubPageTopBar(tr("缓存管理", "Cache Management"), onBack) }
 
         // 1. 占用概览与一键清理
         item {
@@ -2114,9 +2178,9 @@ private fun CacheSettingsPage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("本地缓存占用", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text(tr("本地缓存占用", "Local Cache Usage"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                             Text(
-                                text = if (cacheStats.isScanning) "正在统计..." else "总计 ${formatBytesLabel(cacheStats.totalBytes)}",
+                                text = if (cacheStats.isScanning) tr("正在统计...", "Calculating...") else tr("总计 ${formatBytesLabel(cacheStats.totalBytes)}", "Total ${formatBytesLabel(cacheStats.totalBytes)}"),
                                 fontSize = 12.sp,
                                 color = PrimaryPurpleLight
                             )
@@ -2128,7 +2192,7 @@ private fun CacheSettingsPage(
                                 shape = RoundedCornerShape(10.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text("刷新", color = TextPrimary, fontSize = 12.sp)
+                                Text(tr("刷新", "Refresh"), color = TextPrimary, fontSize = 12.sp)
                             }
                             Button(
                                 onClick = onClearAllCaches,
@@ -2136,15 +2200,15 @@ private fun CacheSettingsPage(
                                 shape = RoundedCornerShape(10.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text("全部清理", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(tr("全部清理", "Clear All"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        CacheStatChip("图片缓存", formatBytesLabel(cacheStats.imageBytes), Modifier.weight(1f))
-                        CacheStatChip("视频/封面", formatBytesLabel(cacheStats.videoBytes), Modifier.weight(1f))
-                        CacheStatChip("临时文件", formatBytesLabel(cacheStats.tempBytes), Modifier.weight(1f))
+                        CacheStatChip(tr("图片缓存", "Images"), formatBytesLabel(cacheStats.imageBytes), Modifier.weight(1f))
+                        CacheStatChip(tr("视频/封面", "Videos"), formatBytesLabel(cacheStats.videoBytes), Modifier.weight(1f))
+                        CacheStatChip(tr("临时文件", "Temp"), formatBytesLabel(cacheStats.tempBytes), Modifier.weight(1f))
                     }
                 }
             }
@@ -2165,8 +2229,8 @@ private fun CacheSettingsPage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("图片缓存", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                            Text("缓存缩略图与原图预览，秒存相册依赖此缓存", fontSize = 11.sp, color = TextSecondary)
+                            Text(tr("图片缓存", "Image Cache"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text(tr("缓存缩略图与原图预览，秒存相册依赖此缓存", "Caches thumbnails & full images for instant saving"), fontSize = 11.sp, color = TextSecondary)
                         }
                         Switch(
                             checked = cacheConfig.enableImageCache,
@@ -2175,7 +2239,7 @@ private fun CacheSettingsPage(
                         )
                     }
 
-                    Text("图片缓存上限", fontSize = 12.sp, color = TextSecondary)
+                    Text(tr("图片缓存上限", "Image Cache Limit"), fontSize = 12.sp, color = TextSecondary)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -2194,7 +2258,7 @@ private fun CacheSettingsPage(
                             ) {
                                 Text(
                                     text = when {
-                                        mb <= 0 -> "无上限"
+                                        mb <= 0 -> tr("无上限", "Unlimited")
                                         mb >= 1024 -> "${mb / 1024} GB"
                                         else -> "$mb MB"
                                     },
@@ -2212,7 +2276,7 @@ private fun CacheSettingsPage(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("清理图片缓存 (${formatBytesLabel(cacheStats.imageBytes)})", color = TextPrimary, fontSize = 12.sp)
+                        Text(tr("清理图片缓存 (${formatBytesLabel(cacheStats.imageBytes)})", "Clear Image Cache (${formatBytesLabel(cacheStats.imageBytes)})"), color = TextPrimary, fontSize = 12.sp)
                     }
                 }
             }
@@ -2233,8 +2297,8 @@ private fun CacheSettingsPage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("视频边下边存缓存", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                            Text("重播与回拖时直接读本地缓存，减少重复拉流", fontSize = 11.sp, color = TextSecondary)
+                            Text(tr("视频边下边存缓存", "Video Streaming Cache"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text(tr("重播与回拖时直接读本地缓存，减少重复拉流", "Reads local cache on replay/seek to save bandwidth"), fontSize = 11.sp, color = TextSecondary)
                         }
                         Switch(
                             checked = cacheConfig.enableVideoCache,
@@ -2243,7 +2307,7 @@ private fun CacheSettingsPage(
                         )
                     }
 
-                    Text("视频缓存上限", fontSize = 12.sp, color = TextSecondary)
+                    Text(tr("视频缓存上限", "Video Cache Limit"), fontSize = 12.sp, color = TextSecondary)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -2262,7 +2326,7 @@ private fun CacheSettingsPage(
                             ) {
                                 Text(
                                     text = when {
-                                        mb <= 0 -> "无上限"
+                                        mb <= 0 -> tr("无上限", "Unlimited")
                                         mb >= 1024 -> "${mb / 1024} GB"
                                         else -> "$mb MB"
                                     },
@@ -2280,7 +2344,7 @@ private fun CacheSettingsPage(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("清理视频与封面缓存 (${formatBytesLabel(cacheStats.videoBytes)})", color = TextPrimary, fontSize = 12.sp)
+                        Text(tr("清理视频与封面缓存 (${formatBytesLabel(cacheStats.videoBytes)})", "Clear Video Cache (${formatBytesLabel(cacheStats.videoBytes)})"), color = TextPrimary, fontSize = 12.sp)
                     }
                 }
             }
@@ -2295,9 +2359,9 @@ private fun CacheSettingsPage(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("上传去重指纹记录", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(tr("上传去重指纹记录", "Upload Dedup Hashes"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     Text(
-                        text = "本地记录已上传文件的 SHA-256 指纹实现秒传复用。若你手动清理过服务端 input 目录，可重置此处记录。",
+                        text = tr("本地记录已上传文件的 SHA-256 指纹实现秒传复用。若你手动清理过服务端 input 目录，可重置此处记录。", "Stores SHA-256 hashes of uploaded files to avoid re-uploading. Reset if you cleared server input."),
                         fontSize = 11.sp,
                         color = TextSecondary
                     )
@@ -2307,7 +2371,7 @@ private fun CacheSettingsPage(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("重置上传指纹记录", color = TextPrimary, fontSize = 12.sp)
+                        Text(tr("重置上传指纹记录", "Reset Upload Hash Cache"), color = TextPrimary, fontSize = 12.sp)
                     }
                 }
             }
