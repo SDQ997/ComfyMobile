@@ -1,0 +1,15 @@
+{
+  "name": "comfyui-proxy",
+  "version": "1.0.0",
+  "description": "ComfyUI 代理服务 - 提供工作流列表、输出文件访问、输入文件管理",
+  "main": "proxy-server.js",
+  "scripts": {
+    "start": "node proxy-server.js",
+    "dev": "node --watch proxy-server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "multer": "^1.4.5-lts.1"
+  }
+}

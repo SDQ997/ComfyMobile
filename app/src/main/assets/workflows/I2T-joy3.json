@@ -1,0 +1,147 @@
+{
+  "2": {
+    "inputs": {
+      "image": "一周新中式穿搭合集 _ 是东方韵味的美_1_灰灰huihui_来自小红书网页版.jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "加载图像"
+    }
+  },
+  "3": {
+    "inputs": {
+      "aspect_ratio": "original",
+      "proportional_width": 1,
+      "proportional_height": 1,
+      "fit": "letterbox",
+      "method": "lanczos",
+      "round_to_multiple": "8",
+      "scale_to_side": "None",
+      "scale_to_length": 1024,
+      "background_color": "#000000",
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "LayerUtility: ImageScaleByAspectRatio V2",
+    "_meta": {
+      "title": "LayerUtility: ImageScaleByAspectRatio V2"
+    }
+  },
+  "4": {
+    "inputs": {
+      "caption_type": "Descriptive",
+      "caption_length": "very long",
+      "max_new_tokens": 512,
+      "top_p": 0.9,
+      "top_k": 0,
+      "temperature": 0.6,
+      "user_prompt": "",
+      "image": [
+        "3",
+        0
+      ],
+      "joycaption_beta1_model": [
+        "5",
+        0
+      ],
+      "extra_options": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "LayerUtility: JoyCaptionBeta1",
+    "_meta": {
+      "title": "LayerUtility: JoyCaption Beta One (Advance)"
+    }
+  },
+  "5": {
+    "inputs": {
+      "model": "fancyfeast/llama-joycaption-beta-one-hf-llava",
+      "quantization_mode": "int8",
+      "device": "cuda"
+    },
+    "class_type": "LayerUtility: LoadJoyCaptionBeta1Model",
+    "_meta": {
+      "title": "LayerUtility: Load JoyCaption Beta One Model (Advance)"
+    }
+  },
+  "7": {
+    "inputs": {
+      "refer_character_name": false,
+      "exclude_people_info": false,
+      "include_lighting": true,
+      "include_camera_angle": true,
+      "include_watermark": false,
+      "include_JPEG_artifacts": true,
+      "include_exif": true,
+      "exclude_sexual": false,
+      "exclude_image_resolution": false,
+      "include_aesthetic_quality": true,
+      "include_composition_style": true,
+      "exclude_text": false,
+      "specify_depth_field": true,
+      "specify_lighting_sources": true,
+      "do_not_use_ambiguous_language": true,
+      "include_nsfw": true,
+      "only_describe_most_important_elements": false,
+      "do_not_include_artist_name_or_title": false,
+      "identify_image_orientation": false,
+      "use_vulgar_slang_and_profanity": false,
+      "do_not_use_polite_euphemisms": false,
+      "include_character_age": false,
+      "include_camera_shot_type": true,
+      "exclude_mood_feeling": true,
+      "include_camera_vantage_height": true,
+      "mention_watermark": false,
+      "avoid_meta_descriptive_phrases": true,
+      "character_name": "Huluwa"
+    },
+    "class_type": "LayerUtility: JoyCaptionBeta1ExtraOptions",
+    "_meta": {
+      "title": "LayerUtility: JoyCaption Beta One Extra Options(Advance)"
+    }
+  },
+  "12": {
+    "inputs": {
+      "text": "Photograph of an East Asian woman standing in a softly lit indoor setting. She has long, straight black hair and fair skin. She is wearing a pink satin jacket with long sleeves and white, floor-length satin pants. She holds a colorful brochure in her right hand, which is crossed over her chest. Her expression is neutral, with a slight smile. The background features a beige wall with a black rectangular frame centered above a wooden table with a ceramic vase containing dried twigs. The camera angle is eye-level, and the depth of field is moderate, with the background slightly blurred. The photograph uses natural lighting from an unseen source, creating soft shadows. There are no visible JPEG artifacts. The composition follows the rule of thirds, with the woman positioned slightly to the left. The vantage height is eye-level. The aesthetic quality is high, with a clean and balanced composition. The image is sfw and depicts a medium shot. Likely taken with a DSLR camera, estimated settings: aperture f/2.8, shutter speed 1/60s, ISO 400. The photograph is well-focused, with a shallow depth of field highlighting the subject while the background remains slightly out of focus.",
+      "anything": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "easy showAnything",
+    "_meta": {
+      "title": "展示任何"
+    }
+  },
+  "13": {
+    "inputs": {
+      "anything": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "easy cleanGpuUsed",
+    "_meta": {
+      "title": "清理显存占用"
+    }
+  },
+  "16": {
+    "inputs": {
+      "output_file_path": "",
+      "file_name": "joy3",
+      "file_extension": "txt",
+      "overwrite": true,
+      "text": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "easy saveText",
+    "_meta": {
+      "title": "保存文本"
+    }
+  }
+}

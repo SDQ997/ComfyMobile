@@ -1,0 +1,33 @@
+# Gradle / Android Studio
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+*.hprof
+.cxx/
+captures/
+
+# Keystores / Signing
+*.jks
+*.keystore
+
+# Node Server
+server/node_modules/
+server/config.json
+server/.thumb_cache/
+
+# Local test & workspace artifacts
+/input/
+/output/
+/user/
+/src/
+/skills/
+/.workbuddy/
+.DS_Store
+
+# Internal dev analysis notes
+*分析报告.md
+*总结.md
+*报告.md
