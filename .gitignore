@@ -12,6 +12,7 @@ captures/
 # Keystores / Signing
 *.jks
 *.keystore
+keystore.properties
 
 # Node Server
 server/node_modules/
